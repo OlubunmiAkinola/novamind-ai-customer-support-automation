@@ -1,0 +1,2020 @@
+{
+  "name": "NovaMind: Human Support Dashboard API.",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "YOUR_DASHBOARD_WEBHOOK_PATH",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2d9b1fde-86e9-48d7-acfd-d6ee44827cbe",
+      "name": "Receive Dashboard Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst request = $input.first().json;\nconst body = request.body || {};\n\nconst allowedActions = [\n  'list',\n  'get',\n  'assign',\n  'update_status',\n  'resolve',\n  'reopen'\n];\n\n// Normalize the incoming action\nconst requestedAction = String(body.action || '')\n  .trim()\n  .toLowerCase();\n\n// Convert Lovable's get_all action to list\nconst action = requestedAction === 'get_all'\n  ? 'list'\n  : requestedAction;\n\nconst escalationId = String(\n  body.escalation_id || ''\n).trim();\n\nconst requiresId = [\n  'get',\n  'assign',\n  'update_status',\n  'resolve',\n  'reopen'\n];\n\nlet error = null;\n\n// Validate dashboard action\nif (!allowedActions.includes(action)) {\n  error = 'Invalid or missing dashboard action';\n} else if (\n  requiresId.includes(action) &&\n  !escalationId\n) {\n  error = 'Escalation ID is required';\n}\n\nreturn [{\n  json: {\n    valid: error === null,\n    action,\n    escalation_id: escalationId,\n    assigned_agent: body.assigned_agent || null,\n    status: body.status || null,\n    resolution_notes: body.resolution_notes || null,\n    reopen_reason: body.reopen_reason || null,\n    error,\n    requested_at: new Date().toISOString()\n  }\n}];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "64c08398-f2b8-4e2a-bf5b-d00f5d4d4ab0",
+      "name": "Validate Dashboard Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ success: false, error: $json.error || \"Invalid dashboard request\" }) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        592,
+        256
+      ],
+      "id": "f4f0c433-e3d6-43cf-949f-14fe210ab0d5",
+      "name": "Return Validation Error"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "list",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f3bd3f5c-7781-4ce9-b3f3-7a1126c9e57e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Retrieve all escalations"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7e36fcce-2c98-4ae9-ad06-2dbfa7e7d7c9",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "get",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Retrieve one escalation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2c059c8b-d8f3-440c-b46e-bef0c4244cac",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "assign",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Assign a human agent"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5249c2b1-a8ef-4ff8-aea6-74b377180427",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "update_status",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Change case status"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "55ae9195-8e66-4da9-bbbc-b451525ae174",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "resolve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Resolve an escalation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "69d8caba-d4de-464a-ac3e-e316fe9d0a59",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "reopen",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reopen a resolved case"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "a08ab1ee-394f-4e24-a9c6-70693c08597f",
+      "name": "Route Dashboard Action"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b2c8a3f5-5f7e-4612-a937-cbc21e8ecbe0",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "6a4df7cb-15fe-4191-8dd1-ec6791360f84",
+      "name": "Dashboard Request Valid"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        -400
+      ],
+      "id": "320bea93-0c9c-4452-be5d-b7458662f4b2",
+      "name": "Get All Escalations"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst escalations = $('Get All Escalations').all();\nconst customers = $('Get All Customers').all();\n\nconst customerMap = new Map(\n  customers.map(item => [\n    String(item.json.Customer_ID || \"\").trim(),\n    item.json\n  ])\n);\n\nconst formatted = escalations.map(item => {\n  const row = item.json;\n\n  const customer = customerMap.get(\n    String(row.Customer_ID || \"\").trim()\n  ) || {};\n\n  return {\n    Escalation_ID: row.Escalation_ID || \"\",\n    Customer_ID: row.Customer_ID || \"\",\n    Message_ID: row.Message_ID || \"\",\n    Issue_Category: row.Issue_Category || \"\",\n    Escalation_Status: row.Escalation_Status || \"\",\n    Escalation_Type: row.Escalation_Type || \"\",\n    Escalation_Reason: row.Escalation_Reason || \"\",\n    Urgency: row.Urgency || \"\",\n    AI_Summary: row.AI_Summary || \"\",\n    Current_Message: row.Current_Message || \"\",\n    Channel: row.Channel || \"\",\n    Created_At: row.Created_At || \"\",\n    Updated_At: row.Updated_At || \"\",\n    Resolved_At: row.Resolved_At || \"\",\n    Resolution_Notes: row.Resolution_Notes || \"\",\n    Assigned_Agent: row.Assigned_Agent || \"\",\n    Reopen_Reason: row.Reopen_Reason || \"\",\n\n    Name: customer.Name || \"\",\n    Email: customer.Email || \"\",\n    Phone: customer.Phone || \"\",\n    Preferred_Channel: customer.Preferred_Channel || \"\",\n    Customer_Status: customer.Customer_Status || \"\"\n  };\n});\n\nreturn [{\n  json: {\n    success: true,\n    escalations: formatted,\n    total: formatted.length\n  }\n}];\n\n  "
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        -416
+      ],
+      "id": "00488ca8-9736-4afa-bb4d-63894dc973a8",
+      "name": "Format Escalations Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1456,
+        -416
+      ],
+      "id": "657c9961-1f3f-46ec-a3d9-31a4979b95fc",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Escalation_ID",
+              "lookupValue": "={{ $('Validate Dashboard Request').first().json.escalation_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        848,
+        -256
+      ],
+      "id": "7345b944-2518-4000-8df4-daf0db68f4f5",
+      "name": "Get One Escalation"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst escalationRows = $(\"Get One Escalation\").all();\nconst customerRows = $input.all();\n\nif (escalationRows.length === 0) {\n  return [{\n    json: {\n      success: false,\n      error: \"Escalation not found\",\n      escalation: null\n    }\n  }];\n}\n\nconst row = escalationRows[0].json;\n\nconst customer = customerRows\n  .map(item => item.json)\n  .find(item =>\n    String(item.Customer_ID || \"\").trim() ===\n    String(row.Customer_ID || \"\").trim()\n  ) || {};\n\nconst escalation = {\n  Escalation_ID: row.Escalation_ID || \"\",\n  Customer_ID: row.Customer_ID || \"\",\n  Message_ID: row.Message_ID || \"\",\n  Issue_Category: row.Issue_Category || \"\",\n  Escalation_Status: row.Escalation_Status || \"\",\n  Escalation_Type: row.Escalation_Type || \"\",\n  Escalation_Reason: row.Escalation_Reason || \"\",\n  Urgency: row.Urgency || \"\",\n  AI_Summary: row.AI_Summary || \"\",\n  Current_Message: row.Current_Message || \"\",\n  Channel: row.Channel || \"\",\n  Created_At: row.Created_At || \"\",\n  Updated_At: row.Updated_At || \"\",\n  Resolved_At: row.Resolved_At || \"\",\n  Resolution_Notes: row.Resolution_Notes || \"\",\n  Assigned_Agent: row.Assigned_Agent || \"\",\n  Reopen_Reason: row.Reopen_Reason || \"\",\n\n  // Customer details\n  Name: customer.Name || \"\",\n  Email: customer.Email || \"\",\n  Phone: customer.Phone || \"\",\n  Preferred_Channel: customer.Preferred_Channel || \"\",\n  Customer_Status: customer.Customer_Status || \"\"\n};\n\nreturn [{\n  json: {\n    success: true,\n    escalation\n  }\n}];\n\n\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        -256
+      ],
+      "id": "1549315f-3692-4b1b-89b1-575d03d93ee1",
+      "name": "Format Single Escalation Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1456,
+        -256
+      ],
+      "id": "63204ff7-c570-46c7-a1ec-9d724318ea16",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Escalation_ID",
+              "lookupValue": "={{ $('Validate Dashboard Request').first().json.escalation_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        -96
+      ],
+      "id": "189c480b-d04b-4c9b-b36c-16b27cbbd6ab",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Escalation_ID": "={{ $json.Escalation_ID }}",
+            "Updated_At": "={{ $now.toISO() }}",
+            "Assigned_Agent": "={{ $('Validate Dashboard Request').first().json.assigned_agent }}"
+          },
+          "matchingColumns": [
+            "Escalation_ID"
+          ],
+          "schema": [
+            {
+              "id": "Escalation_ID",
+              "displayName": "Escalation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Issue_Category",
+              "displayName": "Issue_Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Status",
+              "displayName": "Escalation_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Type",
+              "displayName": "Escalation_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Reason",
+              "displayName": "Escalation_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Urgency",
+              "displayName": "Urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Summary",
+              "displayName": "AI_Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Current_Message",
+              "displayName": "Current_Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Updated_At",
+              "displayName": "Updated_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolved_At",
+              "displayName": "Resolved_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Resolution_Notes",
+              "displayName": "Resolution_Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Assigned_Agent",
+              "displayName": "Assigned_Agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1184,
+        -96
+      ],
+      "id": "7f4fa108-72a4-4be9-99ad-a3a5cb333c52",
+      "name": "Update row in sheet"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst updated = $input.first().json;\n\nreturn [\n  {\n    json: {\n      success: true,\n      message: \"Escalation assigned successfully\",\n      escalation: {\n        Escalation_ID: updated.Escalation_ID,\n        Assigned_Agent: updated.Assigned_Agent,\n        Updated_At: updated.Updated_At\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        -96
+      ],
+      "id": "5403448f-fd79-40ae-89bf-c1ce1b648e3f",
+      "name": "Format Assignment Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1648,
+        -96
+      ],
+      "id": "95e723f8-45dc-42d0-86ca-dc27f4456e77",
+      "name": "Respond to Assignment Request"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Escalation_ID",
+              "lookupValue": "={{ $('Validate Dashboard Request').first().json.escalation_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        880,
+        64
+      ],
+      "id": "61ad3053-64f0-4fb9-bb9f-5cc069939222",
+      "name": "Get Escalation for Status Update"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Escalation_ID": "={{ $json.Escalation_ID }}",
+            "Escalation_Status": "={{ $('Validate Dashboard Request').first().json.status }}",
+            "Updated_At": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "Escalation_ID"
+          ],
+          "schema": [
+            {
+              "id": "Escalation_ID",
+              "displayName": "Escalation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Issue_Category",
+              "displayName": "Issue_Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Status",
+              "displayName": "Escalation_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Type",
+              "displayName": "Escalation_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Reason",
+              "displayName": "Escalation_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Urgency",
+              "displayName": "Urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Summary",
+              "displayName": "AI_Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Current_Message",
+              "displayName": "Current_Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Updated_At",
+              "displayName": "Updated_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolved_At",
+              "displayName": "Resolved_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Resolution_Notes",
+              "displayName": "Resolution_Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Assigned_Agent",
+              "displayName": "Assigned_Agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1088,
+        64
+      ],
+      "id": "187017ca-e15b-4076-8729-52a516a2c154",
+      "name": "Update Escalation Status"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst updated = $input.first().json;\n\nreturn [\n  {\n    json: {\n      success: true,\n      message: \"Escalation status updated successfully\",\n      escalation: {\n        Escalation_ID: updated.Escalation_ID,\n        Escalation_Status: updated.Escalation_Status,\n        Updated_At: updated.Updated_At\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        64
+      ],
+      "id": "c0d0e304-9207-4db2-a1fe-c402a9480e18",
+      "name": "Format Status Update Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "=\n{{ JSON.stringify($json) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1568,
+        64
+      ],
+      "id": "be5d61c9-2699-495b-bf32-412a2440af7b",
+      "name": "Respond to Status Update"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Escalation_ID",
+              "lookupValue": "={{ $('Validate Dashboard Request').first().json.escalation_id.trim() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        240
+      ],
+      "id": "46de0d93-de84-4fad-a049-c01f047b5e64",
+      "name": "Get Escalation for Resolution"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Escalation_ID": "={{ $json.Escalation_ID }}",
+            "Escalation_Status": "resolved",
+            "Resolution_Notes": "={{ $('Validate Dashboard Request').first().json.resolution_notes }}",
+            "Resolved_At": "={{ $now.toISO() }}",
+            "Updated_At": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "Escalation_ID"
+          ],
+          "schema": [
+            {
+              "id": "Escalation_ID",
+              "displayName": "Escalation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Issue_Category",
+              "displayName": "Issue_Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Status",
+              "displayName": "Escalation_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Type",
+              "displayName": "Escalation_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Reason",
+              "displayName": "Escalation_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Urgency",
+              "displayName": "Urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Summary",
+              "displayName": "AI_Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Current_Message",
+              "displayName": "Current_Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Updated_At",
+              "displayName": "Updated_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolved_At",
+              "displayName": "Resolved_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolution_Notes",
+              "displayName": "Resolution_Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned_Agent",
+              "displayName": "Assigned_Agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1104,
+        240
+      ],
+      "id": "2cb12f66-3511-4750-a4a8-cc3115a7acb1",
+      "name": "Update Escalation Resolution"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1520,
+        240
+      ],
+      "id": "3b9e051e-0b11-4dc8-8d2a-1b486dfdb577",
+      "name": "Respond to Resolution Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst updated = $input.first().json;\n\nreturn [\n  {\n    json: {\n      success: true,\n      message: \"Escalation resolved successfully\",\n      escalation: {\n        Escalation_ID: updated.Escalation_ID,\n        Escalation_Status: updated.Escalation_Status,\n        Resolution_Notes: updated.Resolution_Notes,\n        Resolved_At: updated.Resolved_At,\n        Updated_At: updated.Updated_At\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        240
+      ],
+      "id": "7a7864c8-7ff9-48ad-86b7-b661dc42b6e1",
+      "name": "Format Resolution Response"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Escalation_ID",
+              "lookupValue": "={{ $('Validate Dashboard Request').first().json.escalation_id.trim() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        464
+      ],
+      "id": "7e437c4c-0030-4f3a-9a4d-9093816fb108",
+      "name": "Get Escalation for Reopening",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Escalation_ID": "={{ $json.Escalation_ID }}",
+            "Escalation_Status": "open",
+            "Updated_At": "={{ $now.toISO() }}",
+            "Resolved_At": "={{ '' }}",
+            "Reopen_Reason": "={{ $('Validate Dashboard Request').first().json.reopen_reason }}"
+          },
+          "matchingColumns": [
+            "Escalation_ID"
+          ],
+          "schema": [
+            {
+              "id": "Escalation_ID",
+              "displayName": "Escalation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Issue_Category",
+              "displayName": "Issue_Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Status",
+              "displayName": "Escalation_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Type",
+              "displayName": "Escalation_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Reason",
+              "displayName": "Escalation_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Urgency",
+              "displayName": "Urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Summary",
+              "displayName": "AI_Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Current_Message",
+              "displayName": "Current_Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Updated_At",
+              "displayName": "Updated_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolved_At",
+              "displayName": "Resolved_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolution_Notes",
+              "displayName": "Resolution_Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Assigned_Agent",
+              "displayName": "Assigned_Agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Reopen_Reason",
+              "displayName": "Reopen_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1888,
+        416
+      ],
+      "id": "126f5190-dcbd-4c00-b0c2-5f7d48399b3d",
+      "name": "Update Reopened Escalation"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst updated = $input.first().json;\n\nreturn [\n  {\n    json: {\n      success: true,\n      message: \"Escalation reopened successfully\",\n      escalation: {\n        Escalation_ID: updated.Escalation_ID,\n        Escalation_Status: updated.Escalation_Status,\n        Reopen_Reason: updated.Reopen_Reason,\n        Resolved_At: updated.Resolved_At,\n        Updated_At: updated.Updated_At\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2064,
+        416
+      ],
+      "id": "df396b4a-d952-4dce-83f3-07078e224c4c",
+      "name": "Format Reopen Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "=\n{{ JSON.stringify($json) }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2272,
+        416
+      ],
+      "id": "ed330aa1-0b65-443f-b8c6-4a76971129d8",
+      "name": "Respond to Reopen Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "aa3edab7-2df9-4f86-b5ad-7179aefa9465",
+              "leftValue": "={{ $json.Escalation_ID }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1104,
+        464
+      ],
+      "id": "94f0b76a-24e8-4c02-8a9c-3a95ba1f0ac7",
+      "name": "Escalation Exists - Reopen"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst request = $('Validate Dashboard Request').first().json;\n\nreturn [\n  {\n    json: {\n      success: false,\n      error: \"ESCALATION_NOT_FOUND\",\n      message: \"No escalation found with the provided ID.\",\n      escalation_id: request.escalation_id,\n      action: \"reopen\"\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        576
+      ],
+      "id": "3d10a679-5608-431d-8de5-e19c0862a8c4",
+      "name": "Format Escalation Not Found"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1856,
+        640
+      ],
+      "id": "181df0fa-e7bd-4648-8f74-c68f450d667d",
+      "name": "Respond to Escalation Not Found"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ef0c01a3-61d6-405a-bfe9-49f9ac9c3a3e",
+              "leftValue": "={{ $json.Escalation_Status }}",
+              "rightValue": "open",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1408,
+        416
+      ],
+      "id": "5ed512b7-4950-4f0e-b36e-605a8dc963b0",
+      "name": "Escalation Already Open?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e1556f62-0b4b-43f1-99ed-48dbeb332c5e",
+              "leftValue": "={{ $json.Escalation_Status }}",
+              "rightValue": "resolved",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1632,
+        448
+      ],
+      "id": "97bb178c-cd20-4be8-aaf8-0f68042f4d9e",
+      "name": "Escalation Resolved?"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst escalation = $input.first().json;\n\nreturn [\n  {\n    json: {\n      success: false,\n      error: \"ESCALATION_ALREADY_OPEN\",\n      message: \"This escalation is already open and does not need to be reopened.\",\n      escalation_id: escalation.Escalation_ID,\n      current_status: escalation.Escalation_Status,\n      action: \"reopen\"\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        288
+      ],
+      "id": "a359694f-e3d4-4b12-9929-a015d1109e32",
+      "name": "Format Escalation Already Open "
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1968,
+        288
+      ],
+      "id": "3a5fdaff-ce2c-4085-a212-aa28a2e8dfac",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Customers",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Customer_ID",
+              "lookupValue": "={{ $('Get One Escalation').first().json.Customer_ID }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1056,
+        -256
+      ],
+      "id": "292819c0-51ba-46a6-86f2-8a7cf0c92634",
+      "name": "Get Escalation Customer"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Customers",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        -416
+      ],
+      "id": "a1bfd20a-82fc-43ec-b0fe-018d9eea2f33",
+      "name": "Get All Customers",
+      "executeOnce": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Dashboard Request": {
+      "main": [
+        [
+          {
+            "node": "Validate Dashboard Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Dashboard Request": {
+      "main": [
+        [
+          {
+            "node": "Dashboard Request Valid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dashboard Request Valid": {
+      "main": [
+        [
+          {
+            "node": "Route Dashboard Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Validation Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Dashboard Action": {
+      "main": [
+        [
+          {
+            "node": "Get All Escalations",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get One Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Escalation for Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Escalation for Resolution",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Escalation for Reopening",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Escalations": {
+      "main": [
+        [
+          {
+            "node": "Get All Customers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Escalations Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get One Escalation": {
+      "main": [
+        [
+          {
+            "node": "Get Escalation Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Single Escalation Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Format Assignment Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Assignment Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Assignment Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Escalation for Status Update": {
+      "main": [
+        [
+          {
+            "node": "Update Escalation Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Escalation Status": {
+      "main": [
+        [
+          {
+            "node": "Format Status Update Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Status Update Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Escalation for Resolution": {
+      "main": [
+        [
+          {
+            "node": "Update Escalation Resolution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Escalation Resolution": {
+      "main": [
+        [
+          {
+            "node": "Format Resolution Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Resolution Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Resolution Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Escalation for Reopening": {
+      "main": [
+        [
+          {
+            "node": "Escalation Exists - Reopen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Reopened Escalation": {
+      "main": [
+        [
+          {
+            "node": "Format Reopen Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Reopen Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Reopen Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalation Exists - Reopen": {
+      "main": [
+        [
+          {
+            "node": "Escalation Already Open?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Escalation Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Escalation Not Found": {
+      "main": [
+        [
+          {
+            "node": "Respond to Escalation Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalation Already Open?": {
+      "main": [
+        [
+          {
+            "node": "Format Escalation Already Open ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalation Resolved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalation Resolved?": {
+      "main": [
+        [
+          {
+            "node": "Update Reopened Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Escalation Already Open ": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Escalation Customer": {
+      "main": [
+        [
+          {
+            "node": "Format Single Escalation Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get All Customers": {
+      "main": [
+        [
+          {
+            "node": "Format Escalations Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}

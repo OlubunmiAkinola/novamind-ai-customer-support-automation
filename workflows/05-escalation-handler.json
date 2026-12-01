@@ -1,0 +1,1459 @@
+{
+  "name": "NovaMind: Central - Escalation Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "novamind-escalation",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -624,
+        16
+      ],
+      "id": "11328969-8769-4bb7-8adc-2b8bf959c257",
+      "name": "Receive Escalation Request"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Customer_ID",
+              "lookupValue": "={{ $('Receive Escalation Request').first().json.body.customer_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -432,
+        16
+      ],
+      "id": "e148a841-d5d2-4e22-9c05-63e818daac33",
+      "name": "Get Full Conversation History",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Customers",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Customer_ID",
+              "lookupValue": "={{ $('Receive Escalation Request').first().json.body.customer_id }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -256,
+        16
+      ],
+      "id": "4cb0be7a-aae6-4729-ae5c-22fb1c43a841",
+      "name": "Get Customer Profile"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n/**\n * NOVAMIND ACADEMY\n * PHASE 8 — BUILD ESCALATION SUMMARY\n *\n * Node type: Code\n * Language: JavaScript\n * Mode: Run Once for All Items\n *\n * Supports:\n * - Four escalation routes\n * - Cross-channel conversation history\n * - Existing conversation detection\n * - Safe CRM upsert preparation\n */\n\n// STEP 1: Get escalation request\nconst webhookData =\n  $('Receive Escalation Request').first().json;\n\nconst escalationRequest =\n  webhookData.body ?? webhookData;\n\n// STEP 2: Retrieve CRM records\nconst conversationRows =\n  $('Get Full Conversation History').all();\n\nconst customerRows =\n  $('Get Customer Profile').all();\n\n// STEP 3: Find matching customer\nconst customerId = String(\n  escalationRequest.customer_id || \"\"\n).trim();\n\nif (!customerId) {\n  throw new Error(\n    \"Customer ID is missing from the escalation request.\"\n  );\n}\n\nconst validCustomers = customerRows\n  .map(item => item.json)\n  .filter(row => row && row.Customer_ID);\n\nconst customer =\n  validCustomers.find(\n    row =>\n      String(row.Customer_ID).trim() === customerId\n  ) || {};\n\n// STEP 4: Customer details\nconst customerName =\n  customer.Name ||\n  escalationRequest.customer_name ||\n  \"Unknown\";\n\nconst customerEmail =\n  customer.Email ||\n  escalationRequest.customer_email ||\n  \"Not provided\";\n\nconst customerPhone =\n  customer.Phone ||\n  escalationRequest.customer_phone ||\n  \"Not provided\";\n\nconst customerStatus =\n  customer.Customer_Status ||\n  escalationRequest.customer_status ||\n  \"unknown\";\n\nconst channelsUsed =\n  customer.Channels_Used ||\n  escalationRequest.current_channel ||\n  escalationRequest.channel ||\n  \"unknown\";\n\nconst totalMessages = Number(\n  customer.Total_Messages || 0\n);\n\n// STEP 5: Current escalation details\nconst messageId = String(\n  escalationRequest.message_id || \"\"\n).trim();\n\nif (!messageId) {\n  throw new Error(\n    \"Message ID is required for safe conversation upsert.\"\n  );\n}\n\nconst currentChannel = String(\n  escalationRequest.current_channel ||\n  escalationRequest.channel ||\n  \"unknown\"\n).trim();\n\nconst currentMessage = String(\n  escalationRequest.current_message ||\n  escalationRequest.message ||\n  \"\"\n);\n\nconst sessionId = String(\n  escalationRequest.session_id || \"\"\n);\n\n// STEP 6: Filter customer conversations\nconst customerConversations = conversationRows\n  .map(item => item.json)\n  .filter(row =>\n    row &&\n    String(row.Customer_ID || \"\").trim() === customerId\n  );\n\n// STEP 7: Detect existing conversation by Message_ID\nconst matchingConversations =\n  customerConversations.filter(\n    row =>\n      String(row.Message_ID || \"\").trim() === messageId\n  );\n\nif (matchingConversations.length > 1) {\n  throw new Error(\n    `Duplicate Message_ID found in CRM: ${messageId}`\n  );\n}\n\nconst existingConversation =\n  matchingConversations[0] || null;\n\nconst conversationExists =\n  existingConversation !== null;\n\n// STEP 8: Preserve existing conversation fields\nconst now = new Date().toISOString();\n\nconst conversationId =\n  existingConversation?.Conversation_ID ||\n  `CONV-${Date.now()}-${Math.random()\n    .toString(36)\n    .slice(2, 8)}`;\n\nconst conversationTimestamp =\n  existingConversation?.Timestamp ||\n  escalationRequest.timestamp ||\n  now;\n\nconst conversationCreatedAt =\n  existingConversation?.Created_At ||\n  now;\n\nconst conversationChannel =\n  existingConversation?.Channel ||\n  currentChannel;\n\nconst conversationMessage =\n  existingConversation?.Message ||\n  currentMessage;\n\nconst conversationSessionId =\n  existingConversation?.Session_ID ||\n  sessionId;\n\nconst conversationSenderType =\n  existingConversation?.Sender_Type ||\n  \"customer\";\n\nconst conversationAIResponse =\n  existingConversation?.AI_Response ||\n  \"\";\n\nconst conversationContextUsed =\n  existingConversation?.Context_Used ||\n  \"\";\n\n// STEP 9: Build valid conversation timeline\nconst realConversations =\n  customerConversations.filter(\n    row =>\n      typeof row.Message === \"string\" &&\n      row.Message.trim() !== \"\"\n  );\n\nrealConversations.sort((a, b) => {\n  const dateA = Date.parse(a.Timestamp || \"\");\n  const dateB = Date.parse(b.Timestamp || \"\");\n\n  if (Number.isNaN(dateA) || Number.isNaN(dateB)) {\n    return 0;\n  }\n\n  return dateA - dateB;\n});\n\nconst conversationTimeline =\n  realConversations.length > 0\n    ? realConversations.map(conv => {\n        const parsedDate = Date.parse(\n          conv.Timestamp || \"\"\n        );\n\n        const timestamp = Number.isNaN(parsedDate)\n          ? \"Unknown time\"\n          : new Date(parsedDate).toLocaleString(\n              \"en-GB\",\n              {\n                timeZone: \"Africa/Lagos\",\n                day: \"2-digit\",\n                month: \"short\",\n                year: \"numeric\",\n                hour: \"2-digit\",\n                minute: \"2-digit\"\n              }\n            ) + \" WAT\";\n\n        const channel = String(\n          conv.Channel || \"unknown\"\n        ).toUpperCase();\n\n        const message = String(\n          conv.Message || \"\"\n        );\n\n        const aiResponse = String(\n          conv.AI_Response || \"No AI response\"\n        );\n\n        const intent = String(\n          conv.Intent || \"unknown\"\n        );\n\n        const status = String(\n          conv.Response_Status || \"unknown\"\n        );\n\n        return (\n          `[${timestamp}] [${channel}] [${intent}]\\n` +\n          `Customer: ${message}\\n` +\n          `AI Response: ${aiResponse}\\n` +\n          `Status: ${status}`\n        );\n      }).join(\"\\n\\n\")\n    : \"No previous conversation history found.\";\n\n// STEP 10: Determine escalation type\nconst allowedTypes = [\n  \"immediate\",\n  \"conditional\",\n  \"retry\",\n  \"general\"\n];\n\nconst requestedType = String(\n  escalationRequest.escalation_type || \"\"\n).toLowerCase().trim();\n\nconst escalationType =\n  allowedTypes.includes(requestedType)\n    ? requestedType\n    : \"general\";\n\n// STEP 11: Determine urgency\nconst allowedUrgencies = [\n  \"low\",\n  \"medium\",\n  \"high\",\n  \"critical\"\n];\n\nconst requestedUrgency = String(\n  escalationRequest.urgency || \"\"\n).toLowerCase().trim();\n\nconst urgency =\n  allowedUrgencies.includes(requestedUrgency)\n    ? requestedUrgency\n    : \"high\";\n\n// STEP 12: Urgency formatting\nconst urgencyColors = {\n  critical: \"#C0392B\",\n  high: \"#D35400\",\n  medium: \"#F39C12\",\n  low: \"#27AE60\"\n};\n\nconst urgencyColor =\n  urgencyColors[urgency] || \"#7F8C8D\";\n\n// STEP 13: Escalation keywords\nconst rawKeywords =\n  escalationRequest.key_entities\n    ?.escalation_keywords_detected;\n\nconst escalationKeywords =\n  Array.isArray(rawKeywords)\n    ? rawKeywords.join(\", \") || \"None detected\"\n    : rawKeywords\n      ? String(rawKeywords)\n      : \"None detected\";\n\n// STEP 14: Build escalation summary\nconst escalationSummary = {\n\n  // Escalation identifiers\n  escalation_id:\n    `ESC-${Date.now()}-${Math.random()\n      .toString(36)\n      .slice(2, 8)}`,\n\n  customer_id: customerId,\n  triggered_at: now,\n\n  // Customer details\n  customer_name: customerName,\n  customer_email: customerEmail,\n  customer_phone: customerPhone,\n  customer_status: customerStatus,\n  total_previous_messages: totalMessages,\n  channels_used: channelsUsed,\n\n  // Current incident\n  current_channel: currentChannel,\n  current_message: currentMessage,\n  message_id: messageId,\n  session_id: sessionId,\n\n  // AI classification\n  intent:\n    escalationRequest.intent ||\n    \"human_escalation\",\n\n  urgency,\n\n  sentiment:\n    escalationRequest.sentiment ||\n    \"neutral\",\n\n  escalation_type: escalationType,\n\n  escalation_reason:\n    escalationRequest.escalation_reason ||\n    \"Customer requires human assistance\",\n\n  ai_summary:\n    escalationRequest.customer_summary ||\n    \"Customer requires human support.\",\n\n  holding_response_sent:\n    escalationRequest.suggested_response ||\n    \"Your request has been referred for human review.\",\n\n  escalation_keywords: escalationKeywords,\n\n  // Conversation history\n  conversation_timeline: conversationTimeline,\n  total_conversations_retrieved:\n    realConversations.length,\n\n  // Email formatting\n  urgency_color: urgencyColor,\n  urgency_label: urgency.toUpperCase(),\n\n  // CRM existing-record detection\n  conversation_exists: conversationExists,\n\n  conversation_action:\n    conversationExists ? \"update\" : \"append\",\n\n  // CRM conversation values\n  conversation_id: conversationId,\n  conversation_customer_id: customerId,\n  conversation_channel: conversationChannel,\n  conversation_message_id: messageId,\n  conversation_message: conversationMessage,\n  conversation_sender_type: conversationSenderType,\n  conversation_timestamp: conversationTimestamp,\n\n  conversation_intent:\n    escalationRequest.intent ||\n    existingConversation?.Intent ||\n    \"human_escalation\",\n\n  conversation_ai_response:\n    conversationAIResponse,\n\n  conversation_response_status:\n    \"escalated\",\n\n  conversation_session_id:\n    conversationSessionId,\n\n  conversation_handled_by:\n    \"human\",\n\n  conversation_created_at:\n    conversationCreatedAt,\n\n  conversation_context_used:\n    conversationContextUsed,\n\n  conversation_escalation_flag:\n    \"escalated\"\n};\n\n// STEP 15: Return one structured item\nreturn [\n  {\n    json: escalationSummary\n  }\n];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        16
+      ],
+      "id": "c3e656e7-d937-415b-956d-cefc640b293f",
+      "name": "Build Escalation Summary"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.Escalation_Type }}",
+                    "rightValue": "=immediate",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "eb101e52-2276-4df2-9c99-c6aa357244ed"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "9e6a9050-2213-441d-a469-a118deef90c9",
+                    "leftValue": "={{ $json.Escalation_Type }}",
+                    "rightValue": "=conditional",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "efdd1be7-d15e-4b25-82ec-03682d41939d",
+                    "leftValue": "={{ $json.Escalation_Type }}",
+                    "rightValue": "=retry",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        1008,
+        -16
+      ],
+      "id": "c1933aaa-afd4-46fa-a6a4-d201651f8717",
+      "name": "Route By Escalation Type"
+    },
+    {
+      "parameters": {
+        "sendTo": "support@example.com",
+        "subject": "=\n{{ `🔴 IMMEDIATE ESCALATION — ${$('Determine Escalation Record Action').first().json.urgency_label || 'HIGH'} — ${$('Determine Escalation Record Action').first().json.customer_name || 'Unknown Customer'} via ${$json.Channel || 'Unknown Channel'}` }}\n",
+        "message": "=\n{{ (() => {\n  const d = $('Determine Escalation Record Action').first().json;\n  const r = $json;\n\n  const esc = (v, fallback = 'N/A') =>\n    String(v === undefined || v === null || v === '' ? fallback : v)\n      .replace(/&/g, '&amp;')\n      .replace(/</g, '&lt;')\n      .replace(/>/g, '&gt;')\n      .replace(/\"/g, '&quot;')\n      .replace(/'/g, '&#39;');\n\n  const row = (label, value) => `\n    <tr>\n      <td style=\"padding:8px;font-weight:bold;\">${label}</td>\n      <td style=\"padding:8px;\">${esc(value)}</td>\n    </tr>`;\n\n  return `\n<div style=\"font-family:Arial,sans-serif;max-width:680px;margin:0 auto;\">\n\n  <div style=\"background:${/^#[0-9a-fA-F]{6}$/.test(d.urgency_color || '') ? d.urgency_color : '#C62828'};padding:20px 24px;\">\n    <h1 style=\"color:white;margin:0;font-size:20px;\">\n      🔴 IMMEDIATE ESCALATION REQUIRED\n    </h1>\n    <p style=\"color:white;margin:6px 0 0;font-size:14px;\">\n      Escalation ID: ${esc(r.Escalation_ID)}\n      | ${esc(r.Created_At || d.triggered_at)}\n    </p>\n  </div>\n\n  <div style=\"background:#FFF5F5;border-left:4px solid #C62828;padding:16px 24px;\">\n    <strong>ACTION REQUIRED IMMEDIATELY</strong><br>\n    This customer requires human assistance.\n    Review the escalation and prevent conflicting automated replies while human support is active.\n  </div>\n\n  <div style=\"padding:24px;border:1px solid #E0E6EF;\">\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;\">Customer Details</h2>\n\n    <table style=\"width:100%;border-collapse:collapse;font-size:14px;\">\n      ${row('Name', d.customer_name)}\n      ${row('Customer ID', r.Customer_ID)}\n      ${row('Email', d.customer_email)}\n      ${row('Phone', d.customer_phone)}\n      ${row('Customer Status', d.customer_status)}\n      ${row('Channels Used', d.channels_used)}\n      ${row('Previous Messages', d.total_previous_messages ?? 0)}\n      ${row('Current Channel', r.Channel)}\n      ${row('Session ID', d.session_id)}\n    </table>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin-top:24px;\">\n      Incident Details\n    </h2>\n\n    <div style=\"background:#FFF3CD;padding:16px;border-radius:4px;line-height:1.8;\">\n      <strong>Escalation Type:</strong>\n      ${esc(r.Escalation_Type, 'immediate').toUpperCase()}<br>\n\n      <strong>Urgency:</strong>\n      ${esc(d.urgency_label || r.Urgency)}<br>\n\n      <strong>Issue Category:</strong>\n      ${esc(r.Issue_Category)}<br>\n\n      <strong>Escalation Status:</strong>\n      ${esc(r.Escalation_Status)}<br>\n\n      <strong>Intent:</strong>\n      ${esc(d.intent)}<br>\n\n      <strong>Sentiment:</strong>\n      ${esc(d.sentiment)}<br>\n\n      <strong>Escalation Reason:</strong>\n      ${esc(r.Escalation_Reason)}<br>\n\n      <strong>Keywords Detected:</strong>\n      ${esc(d.escalation_keywords, 'None recorded')}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin-top:24px;\">\n      Customer's Message\n    </h2>\n\n    <div style=\"background:#EBF3FB;padding:16px;border-left:4px solid #1B3A6B;white-space:pre-wrap;\">\n      ${esc(r.Current_Message, 'Message not captured')}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin-top:24px;\">\n      AI Analysis\n    </h2>\n\n    <div style=\"background:#F4F6FA;padding:16px;white-space:pre-wrap;\">\n      ${esc(r.AI_Summary, 'No AI analysis available')}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin-top:24px;\">\n      Holding Response\n    </h2>\n\n    <div style=\"background:#E8F5F3;padding:16px;border-left:4px solid #0E6B5E;white-space:pre-wrap;\">\n      ${esc(d.holding_response_sent, 'No holding response recorded')}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin-top:24px;\">\n      Conversation History\n    </h2>\n\n    <div style=\"background:#F9F9F9;padding:16px;white-space:pre-wrap;border:1px solid #E0E6EF;font-size:13px;\">\n      ${esc(d.conversation_timeline, 'No conversation history available')}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin-top:24px;\">\n      Required Support Action\n    </h2>\n\n    <div style=\"background:#FFF3CD;padding:16px;line-height:1.7;\">\n      <strong>1.</strong> Review the customer's new course access issue.<br>\n      <strong>2.</strong> Confirm the enrollment and course access permissions.<br>\n      <strong>3.</strong> Investigate the reported login/access problem.<br>\n      <strong>4.</strong> Keep this incident separate from the customer's previous billing complaint.<br>\n      <strong>5.</strong> Update the escalation record and communicate the next steps to the customer.\n    </div>\n\n    <p style=\"font-size:12px;color:#666;margin-top:20px;\">\n      Message ID: ${esc(r.Message_ID)}\n    </p>\n\n  </div>\n\n  <div style=\"background:#1B3A6B;padding:16px 24px;color:white;text-align:center;font-size:12px;\">\n    NovaMind Academy — Escalation System<br>\n    Escalation ID: ${esc(r.Escalation_ID)}\n  </div>\n\n</div>\n`;\n})() }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1456,
+        -208
+      ],
+      "id": "0a083e87-dfd9-4c0a-8b06-eacad0473be7",
+      "name": "Send a message"
+    },
+    {
+      "parameters": {
+        "sendTo": "support@example.com",
+        "subject": "=🟡 ESCALATION ALERT — {{ $json.urgency_label }} — {{ $json.customer_name }} — {{ $json.intent }}",
+        "message": "=\n{{ `\n<div style=\"font-family:Arial,sans-serif;max-width:680px;margin:0 auto;\">\n\n  <div style=\"background:${$json.urgency_color || '#D35400'};padding:20px 24px;\">\n    <h1 style=\"color:white;margin:0;font-size:20px;\">🟡 CONDITIONAL ESCALATION ALERT</h1>\n    <p style=\"color:white;margin:6px 0 0 0;font-size:14px;\">\n      Escalation ID: ${$json.escalation_id || 'N/A'} | ${$json.triggered_at || 'N/A'}\n    </p>\n  </div>\n\n  <div style=\"background:#FFF8E8;border-left:4px solid ${$json.urgency_color || '#D35400'};padding:16px 24px;\">\n    <strong>HUMAN REVIEW REQUIRED</strong><br>\n    Please review this customer's request and determine the appropriate next action.\n  </div>\n\n  <div style=\"padding:24px;border:1px solid #E0E6EF;\">\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;\">Customer Details</h2>\n\n    <table style=\"width:100%;border-collapse:collapse;font-size:14px;\">\n      <tr><td><strong>Name</strong></td><td>${$json.customer_name || 'Unknown'}</td></tr>\n      <tr><td><strong>Customer ID</strong></td><td>${$json.customer_id || 'N/A'}</td></tr>\n      <tr><td><strong>Email</strong></td><td>${$json.customer_email || 'Not provided'}</td></tr>\n      <tr><td><strong>Phone</strong></td><td>${$json.customer_phone || 'Not provided'}</td></tr>\n      <tr><td><strong>Customer Status</strong></td><td>${$json.customer_status || 'Unknown'}</td></tr>\n      <tr><td><strong>Channels Used</strong></td><td>${$json.channels_used || 'Unknown'}</td></tr>\n      <tr><td><strong>Total Messages</strong></td><td>${$json.total_previous_messages ?? 0}</td></tr>\n      <tr><td><strong>Current Channel</strong></td><td>${$json.current_channel || 'Unknown'}</td></tr>\n    </table>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin-top:24px;\">Incident Details</h2>\n\n    <div style=\"background:#FFF3CD;padding:16px;border-radius:4px;\">\n      <strong>Escalation Type:</strong> ${String($json.escalation_type || 'conditional').toUpperCase()}<br>\n      <strong>Urgency:</strong> ${$json.urgency_label || 'HIGH'}<br>\n      <strong>Intent:</strong> ${$json.intent || 'Unknown'}<br>\n      <strong>Sentiment:</strong> ${$json.sentiment || 'Neutral'}<br>\n      <strong>Escalation Reason:</strong> ${$json.escalation_reason || 'Human review required'}<br>\n      <strong>Keywords Detected:</strong> ${$json.escalation_keywords || 'None detected'}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin-top:24px;\">Customer's Message</h2>\n\n    <div style=\"background:#EBF3FB;padding:16px;border-left:4px solid #1B3A6B;white-space:pre-wrap;\">\n      ${$json.current_message || 'Message not captured'}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin-top:24px;\">AI Analysis</h2>\n\n    <div style=\"background:#F4F6FA;padding:16px;white-space:pre-wrap;\">\n      ${$json.ai_summary || 'No AI analysis available'}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin-top:24px;\">Holding Response Recorded</h2>\n\n    <div style=\"background:#E8F5F3;padding:16px;border-left:4px solid #0E6B5E;white-space:pre-wrap;\">\n      ${$json.holding_response_sent || 'No holding response recorded'}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin-top:24px;\">Full Conversation History</h2>\n\n    <div style=\"background:#F9F9F9;padding:16px;font-family:monospace;font-size:12px;white-space:pre-wrap;border:1px solid #E0E6EF;\">\n      ${$json.conversation_timeline || 'No previous conversation history found'}\n    </div>\n\n  </div>\n\n  <div style=\"background:#1B3A6B;padding:16px 24px;font-size:12px;color:white;text-align:center;\">\n    NovaMind Academy — Escalation System<br>\n    Escalation ID: ${$json.escalation_id || 'N/A'}\n  </div>\n\n</div>\n` }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1456,
+        -48
+      ],
+      "id": "98e84211-b3b5-4b6c-a94e-0026b54879a3",
+      "name": "Send Conditional Escalation Alert"
+    },
+    {
+      "parameters": {
+        "sendTo": "support@example.com",
+        "subject": "=🔄 RETRY ESCALATION — AI Failed to Resolve — {{ $json.customer_name }} — {{ $json.intent }}",
+        "message": "={{ `\n<div style=\"font-family:Arial,sans-serif;max-width:680px;margin:0 auto;color:#333;\">\n\n  <div style=\"background:${$json.urgency_color || '#D35400'};padding:20px 24px;color:white;\">\n    <h2 style=\"margin:0;\">RETRY ESCALATION — HUMAN REVIEW REQUIRED</h2>\n    <p style=\"margin-bottom:0;\">Escalation ID: ${$json.escalation_id}</p>\n  </div>\n\n  <div style=\"background:#FFF3CD;padding:16px 24px;\">\n    <strong>Repeated attempts have not resolved this customer's issue.</strong>\n    <p>Please review the case and arrange human follow-up.</p>\n  </div>\n\n  <div style=\"padding:24px;border:1px solid #E0E6EF;\">\n\n    <h3>Customer Details</h3>\n    <p><strong>Name:</strong> ${$json.customer_name}</p>\n    <p><strong>Customer ID:</strong> ${$json.customer_id}</p>\n    <p><strong>Email:</strong> ${$json.customer_email}</p>\n    <p><strong>Phone:</strong> ${$json.customer_phone}</p>\n    <p><strong>Customer Status:</strong> ${$json.customer_status}</p>\n    <p><strong>Channels Used:</strong> ${$json.channels_used}</p>\n    <p><strong>Total Previous Messages:</strong> ${$json.total_previous_messages}</p>\n\n    <h3>Incident Details</h3>\n    <p><strong>Escalation Type:</strong> ${$json.escalation_type}</p>\n    <p><strong>Urgency:</strong> ${$json.urgency_label}</p>\n    <p><strong>Current Channel:</strong> ${$json.current_channel}</p>\n    <p><strong>Intent:</strong> ${$json.intent}</p>\n    <p><strong>Sentiment:</strong> ${$json.sentiment}</p>\n    <p><strong>Escalation Reason:</strong> ${$json.escalation_reason}</p>\n    <p><strong>Keywords:</strong> ${$json.escalation_keywords}</p>\n\n    <h3>Customer's Latest Message</h3>\n    <div style=\"background:#EBF3FB;padding:16px;white-space:pre-wrap;\">${$json.current_message || 'Message not captured'}</div>\n\n    <h3>AI Analysis</h3>\n    <div style=\"background:#F4F6FA;padding:16px;white-space:pre-wrap;\">${$json.ai_summary || 'No analysis available'}</div>\n\n    <h3>Holding Response Recorded</h3>\n    <div style=\"background:#E8F5F3;padding:16px;white-space:pre-wrap;\">${$json.holding_response_sent || 'No holding response recorded'}</div>\n\n    <h3>Full Conversation History</h3>\n    <div style=\"background:#F9F9F9;padding:16px;border:1px solid #E0E6EF;font-family:monospace;font-size:12px;white-space:pre-wrap;\">${$json.conversation_timeline || 'No conversation history available'}</div>\n\n  </div>\n\n  <div style=\"background:#1B3A6B;padding:16px;color:white;text-align:center;font-size:12px;\">\n    NovaMind Academy — Escalation System\n  </div>\n\n</div>\n` }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        112
+      ],
+      "id": "76246ed2-0b49-4b3e-9fcb-e2c8f847d0ac",
+      "name": "Send Retry Escalation Alert"
+    },
+    {
+      "parameters": {
+        "sendTo": "support@example.com",
+        "subject": "=⚠️ ESCALATION — {{ $json.customer_name }} — Requires Review",
+        "message": "=\n{{ (() => {\n  const d = $json;\n\n  const safe = (value, fallback = 'Not provided') => {\n    if (value === undefined || value === null || value === '') {\n      return fallback;\n    }\n\n    const text = Array.isArray(value)\n      ? value.join(', ')\n      : typeof value === 'object'\n        ? JSON.stringify(value)\n        : String(value);\n\n    return text.replace(/[&<>\"']/g, char => ({\n      '&': '&amp;',\n      '<': '&lt;',\n      '>': '&gt;',\n      '\"': '&quot;',\n      \"'\": '&#39;'\n    })[char]);\n  };\n\n  const urgencyColor =\n    /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(\n      String(d.urgency_color || '')\n    )\n      ? d.urgency_color\n      : '#C62828';\n\n  const escalationType = String(\n    d.escalation_type || 'default'\n  ).toUpperCase();\n\n  return `\n<div style=\"font-family:Arial,sans-serif;max-width:680px;margin:0 auto;\">\n\n  <div style=\"background:${urgencyColor};padding:20px 24px;\">\n    <h1 style=\"color:white;margin:0;font-size:20px;\">\n      🔴 HUMAN ESCALATION REQUIRED\n    </h1>\n    <p style=\"color:rgba(255,255,255,0.85);margin:6px 0 0 0;font-size:14px;\">\n      Escalation ID: ${safe(d.escalation_id)} |\n      ${safe(d.triggered_at)}\n    </p>\n  </div>\n\n  <div style=\"background:#FFF5F5;border-left:4px solid ${urgencyColor};padding:16px 24px;\">\n    <strong>ACTION REQUIRED — HUMAN REVIEW</strong>\n    <p style=\"margin:8px 0 0 0;\">\n      This escalation requires human support review.\n      Automated AI assistance should remain blocked while\n      the customer's escalation is active.\n    </p>\n  </div>\n\n  <div style=\"padding:24px;border:1px solid #E0E6EF;\">\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin:0 0 16px 0;\">\n      Customer Details\n    </h2>\n\n    <table style=\"width:100%;border-collapse:collapse;font-size:14px;\">\n      <tr style=\"background:#F4F6FA;\">\n        <td style=\"padding:8px 12px;font-weight:bold;width:180px;\">Name</td>\n        <td style=\"padding:8px 12px;\">${safe(d.customer_name)}</td>\n      </tr>\n      <tr>\n        <td style=\"padding:8px 12px;font-weight:bold;\">Customer ID</td>\n        <td style=\"padding:8px 12px;\">${safe(d.customer_id)}</td>\n      </tr>\n      <tr style=\"background:#F4F6FA;\">\n        <td style=\"padding:8px 12px;font-weight:bold;\">Email</td>\n        <td style=\"padding:8px 12px;\">${safe(d.customer_email)}</td>\n      </tr>\n      <tr>\n        <td style=\"padding:8px 12px;font-weight:bold;\">Phone</td>\n        <td style=\"padding:8px 12px;\">${safe(d.customer_phone)}</td>\n      </tr>\n      <tr style=\"background:#F4F6FA;\">\n        <td style=\"padding:8px 12px;font-weight:bold;\">Status</td>\n        <td style=\"padding:8px 12px;\">${safe(d.customer_status)}</td>\n      </tr>\n      <tr>\n        <td style=\"padding:8px 12px;font-weight:bold;\">Channels Used</td>\n        <td style=\"padding:8px 12px;\">${safe(d.channels_used)}</td>\n      </tr>\n      <tr style=\"background:#F4F6FA;\">\n        <td style=\"padding:8px 12px;font-weight:bold;\">Total Messages</td>\n        <td style=\"padding:8px 12px;\">${safe(d.total_previous_messages)}</td>\n      </tr>\n      <tr>\n        <td style=\"padding:8px 12px;font-weight:bold;\">Current Channel</td>\n        <td style=\"padding:8px 12px;\">${safe(d.current_channel)}</td>\n      </tr>\n    </table>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin:24px 0 12px 0;\">\n      Incident Details\n    </h2>\n\n    <div style=\"background:#FFF3CD;padding:16px;border-radius:4px;margin-bottom:16px;line-height:1.8;\">\n      <strong>Escalation Type:</strong> ${safe(escalationType)}<br>\n      <strong>Urgency:</strong>\n      <span style=\"color:${urgencyColor};font-weight:bold;\">\n        ${safe(d.urgency_label)}\n      </span><br>\n      <strong>Intent Identified:</strong> ${safe(d.intent)}<br>\n      <strong>Sentiment:</strong> ${safe(d.sentiment)}<br>\n      <strong>Reason for Escalation:</strong> ${safe(d.escalation_reason)}<br>\n      <strong>Keywords Detected:</strong> ${safe(d.escalation_keywords, 'None recorded')}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin:24px 0 12px 0;\">\n      Customer's Message\n    </h2>\n\n    <div style=\"background:#EBF3FB;padding:16px;border-radius:4px;border-left:4px solid #1B3A6B;font-style:italic;white-space:pre-wrap;\">\n      ${safe(d.current_message, 'Message not captured')}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin:24px 0 12px 0;\">\n      AI Analysis\n    </h2>\n\n    <div style=\"background:#F4F6FA;padding:16px;border-radius:4px;white-space:pre-wrap;\">\n      ${safe(d.ai_summary, 'No AI analysis available')}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin:24px 0 12px 0;\">\n      Holding Response Sent to Customer\n    </h2>\n\n    <div style=\"background:#E8F5F3;padding:16px;border-radius:4px;border-left:4px solid #0E6B5E;white-space:pre-wrap;\">\n      ${safe(d.holding_response_sent, 'No holding response recorded')}\n    </div>\n\n    <h2 style=\"color:#1B3A6B;font-size:16px;margin:24px 0 12px 0;\">\n      Full Conversation History\n    </h2>\n\n    <div style=\"background:#F9F9F9;padding:16px;border-radius:4px;font-family:monospace;font-size:12px;white-space:pre-wrap;border:1px solid #E0E6EF;overflow-wrap:anywhere;\">\n      ${safe(d.conversation_timeline, 'No conversation history available')}\n    </div>\n\n  </div>\n\n  <div style=\"background:#1B3A6B;padding:16px 24px;font-size:12px;color:rgba(255,255,255,0.85);text-align:center;\">\n    NovaMind Academy — Escalation System |\n    Escalation ID: ${safe(d.escalation_id)}\n  </div>\n\n</div>\n`;\n})() }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1488,
+        336
+      ],
+      "id": "f140f111-aaab-4711-910f-a5afbf81f19b",
+      "name": "Send Default Escalation Alert"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Message_ID": "={{ $('Build Escalation Summary').first().json.message_id }}",
+            "Response_Status": "escalated",
+            "Handled_By": "human",
+            "Escalation_Flag": "escalated",
+            "Customer_ID": "={{ $('Build Escalation Summary').first().json.customer_id }}",
+            "Channel": "={{ $('Build Escalation Summary').first().json.current_channel }}",
+            "Message": "={{ $('Build Escalation Summary').first().json.current_message }}",
+            "Sender_Type": "customer",
+            "Timestamp": "={{ $('Build Escalation Summary').first().json.conversation_timestamp }}",
+            "Intent": "={{ $('Build Escalation Summary').first().json.intent }}",
+            "Session_ID": "={{ $('Build Escalation Summary').first().json.session_id }}",
+            "Conversation_ID": "={{ $('Build Escalation Summary').first().json.conversation_id }}",
+            "AI_Response": "={{ $('Build Escalation Summary').first().json.conversation_ai_response }}",
+            "Created_At": "={{ $('Build Escalation Summary').first().json.conversation_created_at }}",
+            "Context_Used": "={{ $('Build Escalation Summary').first().json.conversation_context_used }}"
+          },
+          "matchingColumns": [
+            "Message_ID"
+          ],
+          "schema": [
+            {
+              "id": "Conversation_ID",
+              "displayName": "Conversation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sender_Type",
+              "displayName": "Sender_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "AI_Response",
+              "displayName": "AI_Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Response_Status",
+              "displayName": "Response_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Handled_By",
+              "displayName": "Handled_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Context_Used",
+              "displayName": "Context_Used",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Escalation_Flag",
+              "displayName": "Escalation_Flag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2064,
+        80
+      ],
+      "id": "5e4ea1d2-b215-4c2d-92ae-4e330e13786b",
+      "name": "Update Conversation Escalation Flag",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "=\n{{ JSON.stringify((() => {\n  const conversation = $('Update Conversation Escalation Flag').first().json;\n  const summary = $('Build Escalation Summary').first().json;\n\n  const confirmed =\n    conversation.Response_Status === 'escalated' &&\n    conversation.Escalation_Flag === 'escalated' &&\n    conversation.Message_ID === summary.message_id;\n\n  return {\n    success: confirmed,\n    status: confirmed\n      ? 'escalated'\n      : 'update_not_confirmed',\n    escalation_id: summary.escalation_id,\n    customer_id: summary.customer_id,\n    message_id: summary.message_id,\n    session_id: summary.session_id,\n    escalation_type: summary.escalation_type,\n    human_required: true,\n    conversation_update_confirmed: confirmed,\n    processed_at: $now.toISO(),\n    message: confirmed\n      ? 'Escalation processed and conversation update confirmed.'\n      : 'Escalation requires verification. Check the CRM records.'\n  };\n})()) }}\n",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2288,
+        80
+      ],
+      "id": "1c5ac0f7-2d0b-47cd-888c-a4abcd5c8363",
+      "name": "Confirm Escalation Processed"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Customer_ID",
+              "lookupValue": "={{ $('Build Escalation Summary').first().json.customer_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        112,
+        16
+      ],
+      "id": "ebddf42b-eed9-482c-8a5b-e551818eb1d2",
+      "name": "Find Existing Issue Escalation",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Escalation_ID": "={{ $('Determine Escalation Record Action').first().json.escalation_id }}",
+            "Customer_ID": "={{ $('Determine Escalation Record Action').first().json.customer_id }}",
+            "Message_ID": "={{ $('Determine Escalation Record Action').first().json.message_id }}",
+            "Issue_Category": "={{ $('Determine Escalation Record Action').first().json.issue_category }}",
+            "Escalation_Status": "open",
+            "Escalation_Type": "={{ $('Determine Escalation Record Action').first().json.escalation_type }}",
+            "Escalation_Reason": "={{ $('Determine Escalation Record Action').first().json.escalation_reason }}",
+            "Urgency": "={{ $('Determine Escalation Record Action').first().json.urgency }}",
+            "AI_Summary": "={{ $('Determine Escalation Record Action').first().json.ai_summary }}",
+            "Current_Message": "={{ $('Determine Escalation Record Action').first().json.current_message }}",
+            "Channel": "={{ $('Determine Escalation Record Action').first().json.current_channel }}",
+            "Created_At": "={{ $('Determine Escalation Record Action').first().json.triggered_at }}",
+            "Updated_At": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Escalation_ID",
+              "displayName": "Escalation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Issue_Category",
+              "displayName": "Issue_Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Status",
+              "displayName": "Escalation_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Type",
+              "displayName": "Escalation_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Reason",
+              "displayName": "Escalation_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Urgency",
+              "displayName": "Urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI_Summary",
+              "displayName": "AI_Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Current_Message",
+              "displayName": "Current_Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Updated_At",
+              "displayName": "Updated_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolved_At",
+              "displayName": "Resolved_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolution_Notes",
+              "displayName": "Resolution_Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        -256
+      ],
+      "id": "f2e9bfc3-41c6-4047-938b-646db9cd9e35",
+      "name": "Create New Escalation Record"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Escalations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Escalation_ID": "={{ $('Determine Escalation Record Action').first().json.existing_escalation_id }}",
+            "Escalation_Type": "={{ $('Determine Escalation Record Action').first().json.escalation_type }}",
+            "Escalation_Reason": "={{ $('Determine Escalation Record Action').first().json.escalation_reason }}",
+            "Urgency": "={{ $('Determine Escalation Record Action').first().json.urgency }}",
+            "AI_Summary": "={{ $('Determine Escalation Record Action').first().json.ai_summary }}",
+            "Current_Message": "={{ $('Determine Escalation Record Action').first().json.current_message }}",
+            "Updated_At": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "Escalation_ID"
+          ],
+          "schema": [
+            {
+              "id": "Escalation_ID",
+              "displayName": "Escalation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Issue_Category",
+              "displayName": "Issue_Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Status",
+              "displayName": "Escalation_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Type",
+              "displayName": "Escalation_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Reason",
+              "displayName": "Escalation_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Urgency",
+              "displayName": "Urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI_Summary",
+              "displayName": "AI_Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Current_Message",
+              "displayName": "Current_Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Updated_At",
+              "displayName": "Updated_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resolved_At",
+              "displayName": "Resolved_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Resolution_Notes",
+              "displayName": "Resolution_Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        16
+      ],
+      "id": "79a41585-2883-4964-8b13-59b02a9b09be",
+      "name": "Update Existing Escalation Record"
+    },
+    {
+      "parameters": {
+        "sendTo": "support@example.com",
+        "subject": "=Escalation Review Required - {{ $json.customer_name }}",
+        "message": "=\n{{ (() => {\n  const escapeHtml = (value) =>\n    String(value ?? \"\")\n      .replace(/&/g, \"&amp;\")\n      .replace(/</g, \"&lt;\")\n      .replace(/>/g, \"&gt;\")\n      .replace(/\"/g, \"&quot;\")\n      .replace(/'/g, \"&#39;\");\n\n  const safe = (value, fallback = \"Not provided\") =>\n    escapeHtml(\n      value === null || value === undefined || value === \"\"\n        ? fallback\n        : value\n    );\n\n  return `\n    <div style=\"font-family:Arial,sans-serif;line-height:1.6;color:#333;max-width:700px;margin:auto;\">\n\n      <h2 style=\"color:#D35400;\">\n        Escalation Identity Review Required\n      </h2>\n\n      <p>\n        A customer escalation requires manual review because\n        the system could not confidently determine whether\n        the reported issue is new or related to an existing escalation.\n      </p>\n\n      <h3>Customer Information</h3>\n\n      <p><strong>Customer:</strong> ${safe($json.customer_name)}</p>\n      <p><strong>Customer ID:</strong> ${safe($json.customer_id)}</p>\n      <p><strong>Issue Category:</strong> ${safe($json.issue_category)}</p>\n      <p><strong>Urgency:</strong> ${safe($json.urgency)}</p>\n\n      <h3>Current Customer Message</h3>\n\n      <p style=\"white-space:pre-wrap;\">${safe($json.current_message)}</p>\n\n      <h3>AI Escalation Summary</h3>\n\n      <p style=\"white-space:pre-wrap;\">${safe($json.ai_summary)}</p>\n\n      <h3>Existing Escalation Match Details</h3>\n\n      <p>\n        <strong>Matching Method:</strong>\n        ${safe($json.escalation_match_method, \"Not determined\")}\n      </p>\n\n      <p>\n        <strong>Same-Category Records:</strong>\n        ${safe($json.same_category_record_count, \"0\")}\n      </p>\n\n      <p>\n        <strong>Existing Escalation ID:</strong>\n        ${safe($json.existing_escalation_id, \"Not confirmed\")}\n      </p>\n\n      <h3 style=\"color:#D35400;\">Action Required</h3>\n\n      <p>\n        Please review the customer's existing escalation records\n        and determine whether the current request represents:\n      </p>\n\n      <ul>\n        <li>A new incident requiring a separate escalation record.</li>\n        <li>A follow-up to an existing escalation that should be updated.</li>\n        <li>An issue requiring further clarification from the customer.</li>\n      </ul>\n\n      <p>\n        <strong>Important:</strong>\n        Do not create or overwrite an escalation record until\n        the correct incident has been identified.\n      </p>\n\n      <hr style=\"border:0;border-top:1px solid #ddd;\">\n\n      <p><strong>Message ID:</strong> ${safe($json.message_id)}</p>\n      <p><strong>Review Triggered At:</strong> ${safe($json.triggered_at)}</p>\n\n      <p style=\"font-size:12px;color:#777;\">\n        NovaMind Academy | Automated Escalation Review Notification\n      </p>\n\n    </div>\n  `;\n})() }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        864,
+        256
+      ],
+      "id": "83b5b970-c7e7-4ad5-91e7-9cea12af3f06",
+      "name": "Send Escalation Identity Review Alert."
+    },
+    {
+      "parameters": {
+        "jsCode": "\n/**\n * NOVAMIND ACADEMY\n * Determine Escalation Record Action\n *\n * Mode: Run Once for All Items\n */\n\nconst summary =\n  $('Build Escalation Summary').first().json;\n\nconst lookupItems =\n  $('Find Existing Issue Escalation').all();\n\nconst existingRecords = lookupItems\n  .map(item => item.json)\n  .filter(row =>\n    row &&\n    String(row.Escalation_ID || \"\").trim() !== \"\"\n  );\n\nconst customerId = String(\n  summary.customer_id || \"\"\n).trim();\n\nconst messageId = String(\n  summary.message_id || \"\"\n).trim();\n\nif (!customerId || !messageId) {\n  throw new Error(\n    \"Customer ID and Message ID are required.\"\n  );\n}\n\n// Identify the current issue category.\nconst message = String(\n  summary.current_message || \"\"\n).toLowerCase();\n\nlet issueCategory = \"general_support\";\n\nif (\n  /charged twice|duplicate charge|double charg|refund|billing/.test(message) &&\n  /cannot access|can't access|unable to access|lessons|course access/.test(message)\n) {\n  issueCategory = \"course_access\";\n} else if (\n  /cannot access|can't access|unable to access|lessons|course access|login problem/.test(message)\n) {\n  issueCategory = \"course_access\";\n} else if (\n  /duplicate charge|charged twice|double charg|refund|billing/.test(message)\n) {\n  issueCategory = \"billing\";\n}\n\n// Restrict matching to this customer.\nconst customerRecords = existingRecords.filter(\n  row =>\n    String(row.Customer_ID || \"\").trim() ===\n    customerId\n);\n\n// Detect a previously processed message.\nconst exactMatches = customerRecords.filter(\n  row =>\n    String(row.Message_ID || \"\").trim() ===\n    messageId\n);\n\nif (exactMatches.length > 1) {\n  throw new Error(\n    \"Multiple escalation records share this Message_ID.\"\n  );\n}\n\nconst existingEscalation =\n  exactMatches[0] || null;\n\n// Do not assume that two incidents in the\n// same category are the same escalation.\nconst sameCategoryRecords = customerRecords.filter(\n  row =>\n    String(row.Issue_Category || \"\")\n      .toLowerCase() === issueCategory\n);\n\nconst escalationAction = existingEscalation\n  ? \"update\"\n  : sameCategoryRecords.length > 0\n    ? \"review_existing_issue\"\n    : \"append\";\n\nreturn [\n  {\n    json: {\n      ...summary,\n\n      issue_category: issueCategory,\n\n      escalation_action: escalationAction,\n\n      escalation_record_exists:\n        Boolean(existingEscalation),\n\n      existing_escalation_id:\n        existingEscalation?.Escalation_ID || \"\",\n\n      existing_escalation_row_number:\n        existingEscalation?.row_number || null,\n\n      same_category_record_count:\n        sameCategoryRecords.length,\n\n      escalation_match_method:\n        existingEscalation\n          ? \"message_id\"\n          : sameCategoryRecords.length > 0\n            ? \"category_review_required\"\n            : \"none\"\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        16
+      ],
+      "id": "b8aff62f-800e-4b80-b582-376d6307358f",
+      "name": "Determine Escalation Record Action"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.escalation_action }}",
+                    "rightValue": "append",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a2235890-262d-45f9-a514-b994d455ee0f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Create new escalation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c44cabea-01da-4deb-b9e7-5be464d81675",
+                    "leftValue": "={{ $json.escalation_action }}",
+                    "rightValue": "update",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Update exact match"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "30200ffb-1db5-4f8b-985c-be0a96924d5f",
+                    "leftValue": "={{ $json.escalation_action }}",
+                    "rightValue": "review_existing_issue",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Check incident identity"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        0
+      ],
+      "id": "292dd8bc-8633-45cf-bd91-61cab9460c22",
+      "name": "Route by Escalation Record Action"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Customers",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer_ID": "={{ $('Build Escalation Summary').first().json.customer_id }}",
+            "Escalation_Status": "escalated",
+            "Escalation_Reason": "={{ $('Build Escalation Summary').first().json.escalation_reason }}",
+            "Escalation_Date": "={{ $('Build Escalation Summary').first().json.triggered_at }}"
+          },
+          "matchingColumns": [
+            "Customer_ID"
+          ],
+          "schema": [
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Preferred_Channel",
+              "displayName": "Preferred_Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "\tFirst_Interaction",
+              "displayName": "\tFirst_Interaction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Last_Interaction",
+              "displayName": "Last_Interaction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer_Status",
+              "displayName": "Customer_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Total_Messages",
+              "displayName": "Total_Messages",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channels_Used",
+              "displayName": "Channels_Used",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Updated_At",
+              "displayName": "Updated_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Status",
+              "displayName": "Escalation_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Reason",
+              "displayName": "Escalation_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation_Date",
+              "displayName": "Escalation_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned_Agent",
+              "displayName": "Assigned_Agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1744,
+        80
+      ],
+      "id": "3e88a339-b6ee-430d-af64-ff42fefa9b61",
+      "name": "Update Customer Escalation Status"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Escalation Request": {
+      "main": [
+        [
+          {
+            "node": "Get Full Conversation History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Full Conversation History": {
+      "main": [
+        [
+          {
+            "node": "Get Customer Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Customer Profile": {
+      "main": [
+        [
+          {
+            "node": "Build Escalation Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Escalation Summary": {
+      "main": [
+        [
+          {
+            "node": "Find Existing Issue Escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Escalation Type": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Conditional Escalation Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Retry Escalation Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Default Escalation Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Default Escalation Alert": {
+      "main": [
+        [
+          {
+            "node": "Update Customer Escalation Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update Customer Escalation Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Conditional Escalation Alert": {
+      "main": [
+        [
+          {
+            "node": "Update Customer Escalation Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Retry Escalation Alert": {
+      "main": [
+        [
+          {
+            "node": "Update Customer Escalation Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Conversation Escalation Flag": {
+      "main": [
+        [
+          {
+            "node": "Confirm Escalation Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Existing Issue Escalation": {
+      "main": [
+        [
+          {
+            "node": "Determine Escalation Record Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create New Escalation Record": {
+      "main": [
+        [
+          {
+            "node": "Route By Escalation Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Existing Escalation Record": {
+      "main": [
+        [
+          {
+            "node": "Route By Escalation Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Determine Escalation Record Action": {
+      "main": [
+        [
+          {
+            "node": "Route by Escalation Record Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Escalation Record Action": {
+      "main": [
+        [
+          {
+            "node": "Create New Escalation Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Existing Escalation Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Escalation Identity Review Alert.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Customer Escalation Status": {
+      "main": [
+        [
+          {
+            "node": "Update Conversation Escalation Flag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}

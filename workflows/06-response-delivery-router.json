@@ -1,0 +1,2525 @@
+{
+  "name": "NovaMind: Central - Response Delivery Router",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "novamind-response-delivery",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -96,
+        368
+      ],
+      "id": "1643ce2f-6bcb-472d-8543-176b675a52d7",
+      "name": "Receive Response Package"
+    },
+    {
+      "parameters": {
+        "jsCode": "\n/**\n * NovaMind Academy\n * Validate and Prepare Delivery\n *\n * Supports:\n * 1. Approved normal AI responses\n * 2. Safe acknowledgments of existing escalations\n *\n * Blocks:\n * - New escalation responses\n * - AI processing failures\n * - Empty responses\n * - Invalid communication channels\n * - Unapproved delivery requests\n *\n * Existing escalation acknowledgments may be delivered\n * without clearing escalation status or creating a\n * duplicate human escalation.\n */\n\nconst rawInput = $input.first().json;\nconst input = rawInput.body || rawInput;\n\n// Return the first non-empty value.\nconst pick = (...values) =>\n  values.find(\n    value =>\n      value !== undefined &&\n      value !== null &&\n      value !== ''\n  ) ?? '';\n\n// Normalize boolean values.\nconst isTrue = (value) =>\n  value === true || value === 'true';\n\n// STEP 1: Identify the communication channel.\nconst channel = String(\n  pick(\n    input.channel,\n    input.source_channel,\n    input.current_channel\n  )\n).toLowerCase().trim();\n\n// STEP 2: Extract the response to deliver.\nconst finalResponse = String(\n  pick(\n    input.final_response,\n    input.ai_response,\n    input.suggested_response,\n    input.response\n  )\n).trim();\n\n// STEP 3: Read response classification.\nconst responseStatus = String(\n  pick(input.response_status, 'unknown')\n).toLowerCase().trim();\n\nconst responseType = String(\n  pick(input.response_type)\n).toLowerCase().trim();\n\nconst escalationType = String(\n  pick(input.escalation_type)\n).toLowerCase().trim();\n\n// STEP 4: Preserve escalation and delivery decisions.\nconst requiresHuman =\n  isTrue(input.requires_human);\n\nconst approvedForDelivery =\n  isTrue(input.should_deliver);\n\n// STEP 5: Detect processing errors.\nconst hasAiError =\n  isTrue(input.ai_error) ||\n  Boolean(input.error) ||\n  input.success === false ||\n  (\n    typeof input.statusCode === 'number' &&\n    input.statusCode >= 400\n  );\n\n// STEP 6: Validate supported channels.\nconst validChannel =\n  ['chat', 'whatsapp', 'email'].includes(channel);\n\n// STEP 7: Recognize an existing escalation acknowledgment.\n//\n// Some existing-escalation responses may have an empty\n// escalation_type. Allow this only when all other\n// escalation-protection conditions are satisfied.\nconst isExistingEscalationHold =\n  isTrue(input.is_existing_escalation_hold) &&\n  responseType === 'escalation_hold' &&\n  (\n    escalationType === '' ||\n    [\n      'existing_escalation',\n      'escalation_hold'\n    ].includes(escalationType)\n  ) &&\n  [\n    'escalated',\n    'human_active',\n    'escalation_hold'\n  ].includes(responseStatus) &&\n  requiresHuman &&\n  input.trigger_new_escalation === false;\n\n// STEP 8: Recognize a normal AI response.\nconst isNormalAiResponse =\n  !requiresHuman &&\n  responseStatus === 'ai_ready' &&\n  !isExistingEscalationHold;\n\n// STEP 9: Determine final delivery eligibility.\n//\n// Normal AI responses and verified existing-escalation\n// acknowledgments can be delivered.\n//\n// New escalation requests and invalid responses remain\n// blocked.\nconst canDeliver =\n  approvedForDelivery &&\n  !hasAiError &&\n  validChannel &&\n  finalResponse.length > 0 &&\n  (\n    isNormalAiResponse ||\n    isExistingEscalationHold\n  );\n\n// STEP 10: Determine delivery status.\nlet deliveryStatus = 'ready_for_delivery';\nlet deliveryError = '';\n\nif (!canDeliver) {\n\n  if (hasAiError) {\n    deliveryStatus = 'blocked_ai_error';\n    deliveryError = 'AI processing error';\n\n  } else if (!approvedForDelivery) {\n    deliveryStatus = 'delivery_blocked';\n    deliveryError = 'Delivery not approved';\n\n  } else if (!validChannel) {\n    deliveryStatus = 'blocked_invalid_channel';\n    deliveryError = 'Unsupported delivery channel';\n\n  } else if (!finalResponse) {\n    deliveryStatus = 'blocked_empty_response';\n    deliveryError = 'Empty response';\n\n  } else {\n    deliveryStatus = 'blocked_escalation';\n    deliveryError = 'Response not eligible for delivery';\n  }\n\n} else if (isExistingEscalationHold) {\n\n  deliveryStatus = 'escalation_acknowledgment_ready';\n\n}\n\n// STEP 11: Return the validated delivery package.\nreturn [{\n  json: {\n    ...input,\n\n    // Channel identification\n    channel,\n    source_channel: channel,\n\n    // Customer-facing response\n    final_response: finalResponse,\n\n    // Customer identification\n    customer_name: pick(\n      input.customer_name,\n      'Customer'\n    ),\n\n    customer_email: pick(\n      input.customer_email\n    ),\n\n    customer_phone: pick(\n      input.customer_phone\n    ),\n\n    // Response classification\n    response_status: responseStatus,\n    response_type: responseType,\n    escalation_type: escalationType,\n\n    // Preserve the existing human escalation.\n    requires_human: requiresHuman,\n\n    // Explicitly identify a safe acknowledgment.\n    is_existing_escalation_hold:\n      isExistingEscalationHold,\n\n    // Never initiate a new escalation from this router.\n    trigger_new_escalation: false,\n\n    // Final delivery decision\n    should_deliver: canDeliver,\n    delivery_status: deliveryStatus,\n    delivery_error: deliveryError\n  }\n}];\n;\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        368
+      ],
+      "id": "66515dbc-46cc-4ed6-a2a9-810676f07d90",
+      "name": "Validate and Prepare Delivery"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.channel }}",
+                    "rightValue": "unknown",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "269ace03-06c3-488b-b27c-6d58bd5c877b"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "94c61ee1-46af-44a5-95de-f356ce5dc9dc",
+                    "leftValue": "={{ $json.channel }}",
+                    "rightValue": "chat",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "544a8fbe-3f15-4279-92bb-075a27ac67bf",
+                    "leftValue": "={{ $json.channel }}",
+                    "rightValue": "email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ab9c4873-dfdd-4caf-8ebb-d847040cd868",
+                    "leftValue": "={{ $json.channel }}",
+                    "rightValue": "whatsapp",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        608,
+        336
+      ],
+      "id": "222d5f06-038e-41d3-b1dd-5a4fae0c44f2",
+      "name": "Route By Source Channel"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nconst response = String(\n  input.final_response ||\n  input.ai_response ||\n  input.suggested_response ||\n  ''\n).trim();\n\nreturn [\n  {\n    json: {\n      ...input,\n      formatted_chat_response: response,\n      delivery_status: \"chat_response_processed\",\n      delivery_method: \"webhook\",\n      simulated: true,\n      formatted_at: new Date().toISOString()\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        224
+      ],
+      "id": "6fa5418e-abe9-46a8-8f16-00bd61087033",
+      "name": "Format Chat Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"success\",\n  \"channel\": \"chat\",\n  \"customer_id\": \"{{ $json.customer_email }}\",\n  \"message_id\": \"{{ $json.message_id || 'MSG-' + $json.session_id }}\",\n  \"response\": \"{{ $json.formatted_chat_response }}\",\n  \"intent\": \"{{ $json.intent }}\",\n  \"requires_human\": {{ $json.requires_human }},\n  \"session_id\": \"{{ $json.session_id }}\",\n  \"response_status\": \"{{ $json.response_status }}\",\n  \"timestamp\": \"{{ $json.generated_at || $json.timestamp }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1952,
+        -16
+      ],
+      "id": "486bb597-3b20-49b4-a81e-f25165882e76",
+      "name": "Deliver Chat Response1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Response_Status": "=chat_response_processed",
+            "Message_ID": "={{ $('Format Chat Response').first().json.message_id }}"
+          },
+          "matchingColumns": [
+            "Message_ID"
+          ],
+          "schema": [
+            {
+              "id": "Conversation_ID",
+              "displayName": "Conversation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Sender_Type",
+              "displayName": "Sender_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Response",
+              "displayName": "AI_Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Response_Status",
+              "displayName": "Response_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Handled_By",
+              "displayName": "Handled_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1152,
+        176
+      ],
+      "id": "b30f922a-60f4-4364-815a-59418da9c6a3",
+      "name": "Log Chat Delivery1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst rawInput = $input.first().json;\nconst input = rawInput.body || rawInput;\n\n// Get the AI-generated response\nlet emailBody = String(input.final_response || '').trim();\n\n// Get customer details\nconst customerName = String(input.customer_name || 'Customer').trim();\n\n// Escape HTML characters in dynamic content\nconst escapeHtml = (text) => String(text)\n  .replace(/&/g, '&amp;')\n  .replace(/</g, '&lt;')\n  .replace(/>/g, '&gt;')\n  .replace(/\"/g, '&quot;')\n  .replace(/'/g, '&#39;');\n\n// Check for a greeting at the beginning\nconst hasGreeting = /^(Dear|Hi|Hello|Good morning|Good afternoon|Good evening)\\b/i.test(emailBody);\n\n// Check for an actual sign-off near the end\nconst hasSignOff = /(?:^|\\n)\\s*(Warm regards|Best regards|Kind regards|Regards|Sincerely|Best wishes)[,\\s]*(?:\\n|$)/im.test(\n  emailBody.split('\\n').slice(-6).join('\\n')\n);\n\n// Add a professional greeting if missing\nif (!hasGreeting) {\n  emailBody = `Dear ${customerName},\n\nThank you for contacting NovaMind Academy.\n\n${emailBody}`;\n}\n\n// Add a professional sign-off if missing\nif (!hasSignOff) {\n  emailBody = emailBody.trimEnd() + `\n\nWarm regards,\nNovaMind Academy Support Team\nsupport@example.com\nMon–Fri, 8AM–6PM WAT`;\n}\n\n// Normalize bullet points\nemailBody = emailBody\n  .replace(/•\\s/g, '• ')\n  .replace(/^\\*\\s/gm, '• ');\n\n// Convert text into safe HTML\nconst htmlBody = emailBody\n  .split('\\n')\n  .map(rawLine => {\n    const line = escapeHtml(rawLine);\n\n    if (line.startsWith('•')) {\n      return `<li>${line.substring(1).trim()}</li>`;\n    }\n\n    if (line.trim() === '') {\n      return '<br>';\n    }\n\n    return `<p style=\"margin: 0 0 10px 0;\">${line}</p>`;\n  })\n  .join('\\n')\n  .replace(\n    /(<li>.*<\\/li>\\n?)+/g,\n    match => `<ul style=\"margin: 10px 0;\">${match}</ul>`\n  );\n\n// Build branded email HTML\nconst fullHtml = `\n<div style=\"font-family: Arial, sans-serif; max-width: 600px; color: #333;\">\n\n  <div style=\"background: #1B3A6B; padding: 20px; margin-bottom: 20px;\">\n    <h2 style=\"color: white; margin: 0; font-size: 18px;\">\n      NovaMind Academy\n    </h2>\n    <p style=\"color: #A8BDD4; margin: 5px 0 0 0; font-size: 13px;\">\n      AI &amp; Automation Education Platform\n    </p>\n  </div>\n\n  <div style=\"padding: 0 20px 20px 20px;\">\n    ${htmlBody}\n  </div>\n\n  <div style=\"background: #F4F6FA; padding: 15px 20px; font-size: 12px; color: #666; border-top: 1px solid #E0E6EF;\">\n    This email was sent in response to your enquiry.\n    You can reply to this email for further assistance\n    or contact us at support@example.com.\n  </div>\n\n</div>`;\n\n// Return formatted email and preserve original CRM data\nreturn [{\n  json: {\n    ...input,\n\n    formatted_email_body: emailBody,\n    formatted_email_html: fullHtml,\n\n    email_to: String(input.customer_email || '').trim(),\n\n    email_subject: input.email_subject ||\n      'Re: Your NovaMind Academy Support Request'\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        416
+      ],
+      "id": "617484a3-71b8-4c7b-bd31-cafc274e7289",
+      "name": "Format Email Response",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4cef24ea-e488-4332-ae6c-a1869ad43689",
+              "leftValue": "={{ /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String($json.customer_email || '').trim()) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1040,
+        416
+      ],
+      "id": "d32ce7ea-1461-4aaa-9ca7-60c31eec7647",
+      "name": "Has Valid Email Address?"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email_to }}",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.formatted_email_html || $json.formatted_email_body }}",
+        "options": {
+          "replyTo": "support@example.com",
+          "replyToSenderOnly": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1360,
+        320
+      ],
+      "id": "9ef7cc59-42ec-4ef2-901d-60d079f35459",
+      "name": "Send Email Response",
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Response_Status": "failed_missing_email",
+            "Message_ID": "={{ $json.message_id }}"
+          },
+          "matchingColumns": [
+            "Message_ID"
+          ],
+          "schema": [
+            {
+              "id": "Conversation_ID",
+              "displayName": "Conversation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Sender_Type",
+              "displayName": "Sender_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Response",
+              "displayName": "AI_Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Response_Status",
+              "displayName": "Response_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Handled_By",
+              "displayName": "Handled_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Context_Used",
+              "displayName": "Context_Used",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Flag",
+              "displayName": "Escalation_Flag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1344,
+        448
+      ],
+      "id": "62b2c12d-a742-42d6-b44b-4785c2859bfc",
+      "name": "Log Missing Email - Cannot Deliver"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Message_ID": "={{ $('Format Email Response').first().json.message_id }}",
+            "Response_Status": "sent",
+            "Handled_By": "={{ $('Format Email Response').first().json.requires_human ? 'human' : 'ai' }}",
+            "AI_Response": "={{ $('Format Email Response').item.json.final_response }}"
+          },
+          "matchingColumns": [
+            "Message_ID"
+          ],
+          "schema": [
+            {
+              "id": "Conversation_ID",
+              "displayName": "Conversation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Sender_Type",
+              "displayName": "Sender_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Response",
+              "displayName": "AI_Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Response_Status",
+              "displayName": "Response_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Handled_By",
+              "displayName": "Handled_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1744,
+        400
+      ],
+      "id": "9a403ffd-cd41-408e-b695-92415052ef8d",
+      "name": "Log Email Delivery Status"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawInput = $input.first().json;\nconst input = rawInput.body || rawInput;\n\n// WhatsApp responses must be short and conversational\nlet waResponse = input.final_response || '';\n\n// Strip email-style formatting\nwaResponse = waResponse\n\n  .replace(/Warm regards,[\\s\\S]*$/i, '')\n  .replace(/Best regards,[\\s\\S]*$/i, '')\n  .replace(/Kind regards,[\\s\\S]*$/i, '')\n  .replace(/NovaMind Academy Support Team[\\s\\S]*$/i, '')\n  .trim();\n\n// Add WhatsApp-appropriate greeting if message starts abruptly\nconst startsWithGreeting = waResponse.match(/^(hi|hello|hey|good)/i);\nif (!startsWithGreeting) {\n  const customerName = input.customer_name || 'there';\n  waResponse = `Hi ${customerName} 👋 ${waResponse}`;\n}\n\n// Enforce WhatsApp length limit for quick conversational consumption\nconst maxLength = 2000;\nif (waResponse.length > maxLength) {\n  const trimmed = waResponse.substring(0, maxLength);\n  const lastBreak = Math.max(\n    trimmed.lastIndexOf('.'),\n    trimmed.lastIndexOf('!'),\n    trimmed.lastIndexOf('?'),\n    trimmed.lastIndexOf('\\n')\n  );\n  waResponse = lastBreak > 150 \n    ? trimmed.substring(0, lastBreak + 1)\n    : trimmed + '...';\n}\n\n// Add conversational closing if not present\nconst hasClosing = waResponse.match(/(help|more|question|reply|here|back)/i);\nif (!hasClosing) {\n  waResponse = waResponse.trimEnd() + '\\n\\nReply here if you need more help! 😊';\n}\n\n// Format phone for WSAPI (expects digits only without + prefix)\nconst phone = input.formatted_phone || \n  (input.customer_phone ? input.customer_phone.replace(/[\\+\\s\\-\\(\\)]/g, '') : '');\n\n// Escape control characters and line breaks to prevent breaking downstream JSON payloads\nconst sanitizedWaResponse = waResponse\n  .replace(/\\r/g, '')\n  .replace(/\\n/g, '\\\\n');\n\nreturn [{\n  json: {\n    ...input,\n    formatted_wa_response: sanitizedWaResponse,\n    wa_phone: phone,\n    wa_delivery_method: 'wsapi'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        656
+      ],
+      "id": "b73beca4-6879-4c36-852a-a2e2a165cae7",
+      "name": "Format WhatsApp Response"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c763b5a0-d5a5-48da-be76-bdffd7322bc0",
+              "leftValue": "={{ $json.wa_phone }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "86992bf3-0f06-4871-9de1-f3d0c7f7efd0",
+              "leftValue": "={{ String($json.wa_phone || '').length }}",
+              "rightValue": 8,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1040,
+        704
+      ],
+      "id": "46366cb7-6713-45af-ab79-ee990bc07a3b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Message_ID": "={{ $json.message_id }}",
+            "Response_Status": "failed_missing_phone"
+          },
+          "matchingColumns": [
+            "Message_ID"
+          ],
+          "schema": [
+            {
+              "id": "Conversation_ID",
+              "displayName": "Conversation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Sender_Type",
+              "displayName": "Sender_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Response",
+              "displayName": "AI_Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Response_Status",
+              "displayName": "Response_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Handled_By",
+              "displayName": "Handled_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Context_Used",
+              "displayName": "Context_Used",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Flag",
+              "displayName": "Escalation_Flag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1312,
+        816
+      ],
+      "id": "5cb0a593-3023-419f-8907-70a056b301dc",
+      "name": "Log Missing Phone - Cannot Deliver",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Message_ID": "={{ $('Edit Fields').item.json.message_id }}",
+            "Response_Status": "={{ $json.id ? 'sent_to_wsapi' : 'wsapi_response_unconfirmed' }}",
+            "Session_ID": "={{ $('Edit Fields').item.json.session_id }}",
+            "Handled_By": "ai"
+          },
+          "matchingColumns": [
+            "Message_ID"
+          ],
+          "schema": [
+            {
+              "id": "Conversation_ID",
+              "displayName": "Conversation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Sender_Type",
+              "displayName": "Sender_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Response",
+              "displayName": "AI_Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Response_Status",
+              "displayName": "Response_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Handled_By",
+              "displayName": "Handled_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1904,
+        688
+      ],
+      "id": "a33ccc22-9a5b-4bd8-8d6f-f3f90011e66c",
+      "name": "Log WhatsApp Delivery Status"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Message_ID": "={{ $('Validate and Prepare Delivery').first().json.message_id }}",
+            "Response_Status": "failed_unsupported_channel"
+          },
+          "matchingColumns": [
+            "Message_ID"
+          ],
+          "schema": [
+            {
+              "id": "Conversation_ID",
+              "displayName": "Conversation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Sender_Type",
+              "displayName": "Sender_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Response",
+              "displayName": "AI_Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Response_Status",
+              "displayName": "Response_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Handled_By",
+              "displayName": "Handled_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Context_Used",
+              "displayName": "Context_Used",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Flag",
+              "displayName": "Escalation_Flag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        16
+      ],
+      "id": "e5afa34b-de8a-4878-8159-8352a4ef0293",
+      "name": "Log Unknown Channel Error"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8e47381a-42e8-4aae-87d0-6b9413b4b883",
+              "leftValue": "={{ $('Validate and Prepare Delivery').first().json.requires_human }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1040,
+        -32
+      ],
+      "id": "f4658aa0-9f7f-45f7-959d-ba4d6a0c9811",
+      "name": "Requires Human Escalation?"
+    },
+    {
+      "parameters": {
+        "sendTo": "support@example.com",
+        "subject": "=⚠️ ESCALATION REQUIRED — {{ $json.urgency === 'critical' ? '🔴 CRITICAL' : '🟡 ' + $json.urgency.toUpperCase() }} — {{ $json.intent }} — {{ $json.customer_name }}",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px;\">\n  <div style=\"background: {{ $json.urgency === 'critical' ? '#C0392B' : '#D35400' }}; padding: 15px 20px; color: white;\">\n    <h2 style=\"margin: 0;\">⚠️ Human Escalation Required</h2>\n    <p style=\"margin: 5px 0 0 0; opacity: 0.9;\">{{ $json.urgency.toUpperCase() }} PRIORITY</p>\n  </div>\n  <div style=\"padding: 20px; border: 1px solid #E0E6EF;\">\n    <table style=\"width: 100%; border-collapse: collapse;\">\n      <tr><td style=\"padding: 8px; font-weight: bold; width: 150px;\">Customer Name:</td><td style=\"padding: 8px;\">{{ $json.customer_name }}</td></tr>\n      <tr style=\"background:#F4F6FA;\"><td style=\"padding: 8px; font-weight: bold;\">Customer ID:</td><td style=\"padding: 8px;\">{{ $json.customer_id }}</td></tr>\n      <tr><td style=\"padding: 8px; font-weight: bold;\">Email:</td><td style=\"padding: 8px;\">{{ $json.customer_email || 'Not provided' }}</td></tr>\n      <tr style=\"background:#F4F6FA;\"><td style=\"padding: 8px; font-weight: bold;\">Phone:</td><td style=\"padding: 8px;\">{{ $json.customer_phone || 'Not provided' }}</td></tr>\n      <tr><td style=\"padding: 8px; font-weight: bold;\">Channel:</td><td style=\"padding: 8px;\">{{ $json.current_channel }}</td></tr>\n      <tr style=\"background:#F4F6FA;\"><td style=\"padding: 8px; font-weight: bold;\">Intent:</td><td style=\"padding: 8px;\">{{ $json.intent }}</td></tr>\n      <tr><td style=\"padding: 8px; font-weight: bold;\">Urgency:</td><td style=\"padding: 8px;\">{{ $json.urgency }}</td></tr>\n      <tr style=\"background:#F4F6FA;\"><td style=\"padding: 8px; font-weight: bold;\">Sentiment:</td><td style=\"padding: 8px;\">{{ $json.sentiment }}</td></tr>\n    </table>\n    \n    <div style=\"margin: 20px 0; padding: 15px; background: #FFF3CD; border-left: 4px solid #F5A623; border-radius: 4px;\">\n      <strong>Customer Message:</strong><br>\n      {{ $json.current_message }}\n    </div>\n    \n    <div style=\"margin: 20px 0; padding: 15px; background: #E8F5F3; border-left: 4px solid #0E6B5E; border-radius: 4px;\">\n      <strong>AI Summary:</strong><br>\n      {{ $json.customer_summary }}\n    </div>\n    \n    <div style=\"margin: 20px 0; padding: 15px; background: #EBF3FB; border-left: 4px solid #1B3A6B; border-radius: 4px;\">\n      <strong>Holding Response Sent to Customer:</strong><br>\n      {{ $json.final_response }}\n    </div>\n    \n    <p style=\"color: #888; font-size: 12px;\">Message ID: {{ $json.message_id }} | Session: {{ $json.session_id }}</p>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1344,
+        -96
+      ],
+      "id": "71125583-a50c-4949-b0ae-aeeee544c90f",
+      "name": "Send Escalation Alert to Support Team",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7c8acf60-529d-41ce-a272-c9548e1327f1",
+              "name": "wa_phone",
+              "value": "={{ $json.wa_phone }}",
+              "type": "string"
+            },
+            {
+              "id": "20143f78-08c8-46c1-a3b8-e089f6371bf9",
+              "name": "formatted_wa_response",
+              "value": "={{ $json.formatted_wa_response }}",
+              "type": "string"
+            },
+            {
+              "id": "038c1d2a-635e-41d9-84c6-918813cfb907",
+              "name": "response_status",
+              "value": "ai_ready",
+              "type": "string"
+            },
+            {
+              "id": "4bd19468-bd91-4b68-a90d-29a5c351d25c",
+              "name": "delivery_status",
+              "value": "pending_wsapi",
+              "type": "string"
+            },
+            {
+              "id": "e88f94ae-2d48-4418-b95a-1cc9865db953",
+              "name": "wa_delivery_method",
+              "value": "wsapi",
+              "type": "string"
+            },
+            {
+              "id": "2089bf0d-3fbb-4bed-8bb5-338d0edf93a8",
+              "name": "session_id",
+              "value": "={{ String($json.session_id) }}",
+              "type": "string"
+            },
+            {
+              "id": "dc6a8d92-83d2-4042-961e-226f25ec27bc",
+              "name": "message_id",
+              "value": "={{ $json.message_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1328,
+        640
+      ],
+      "id": "f3162155-0b8a-46ee-9289-b8ee5f5c4820",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "695e1904-af48-404c-9e83-129c02e0d782",
+              "leftValue": "={{ String($json.should_deliver).toLowerCase() === 'true' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        304,
+        368
+      ],
+      "id": "11f23195-dde2-4604-b3ef-aa461c87d7c8",
+      "name": "Is Response Eligible for Delivery?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "=\n\n{{\n  JSON.stringify((() => {\n    const delivery = $('Edit Fields').first().json;\n\n    return {\n      success: true,\n      customer_id: delivery.customer_id || '',\n      message_id: delivery.message_id || '',\n      channel: 'whatsapp',\n      delivery_status: 'simulated_delivered',\n      delivery_method: 'whatsapp_simulation',\n      simulated: true,\n      response: delivery.formatted_wa_response || '',\n      acknowledged_at: $now.toISO()\n    };\n  })())\n}}\n\n",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2144,
+        688
+      ],
+      "id": "2532b1e9-e250-401d-a3fb-894006083cb5",
+      "name": "Return Delivery Acknowledgment"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "=\n{{\n  JSON.stringify((() => {\n    const delivery = $('Validate and Prepare Delivery').first().json;\n\n    return {\n      success: false,\n      customer_id: delivery.customer_id || '',\n      message_id: delivery.message_id || '',\n      channel: delivery.channel || '',\n      delivery_status: 'delivery_blocked',\n      delivery_method: 'none',\n      simulated: false,\n      requires_human: delivery.requires_human === true,\n      should_deliver: false,\n      reason: delivery.delivery_error || 'AI response is not eligible for delivery',\n      acknowledged_at: $now.toISO()\n    };\n  })())\n}}\n",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        480,
+        560
+      ],
+      "id": "a59ef95d-ae58-4411-8c9e-83bc71cc3f20",
+      "name": "Return Blocked Delivery Acknowledgment"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "=\n{{\n  JSON.stringify((() => {\n    const delivery = $('Validate and Prepare Delivery').first().json;\n\n    return {\n      success: false,\n      customer_id: delivery.customer_id || '',\n      message_id: delivery.message_id || '',\n      channel: 'whatsapp',\n      delivery_status: 'failed_missing_phone',\n      delivery_method: 'none',\n      simulated: false,\n      requires_human: delivery.requires_human === true,\n      should_deliver: false,\n      reason: 'Customer phone number is missing or invalid',\n      acknowledged_at: $now.toISO()\n    };\n  })())\n}}\n",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1536,
+        880
+      ],
+      "id": "e5c10ece-811e-41aa-9c27-5e61b00cc2fa",
+      "name": "Return Missing Phone Acknowledgment"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "522b4f3e-7d6d-496e-aa12-f0f0fe766395",
+              "name": "customer_id",
+              "value": "={{ $('Format Email Response').first().json.customer_id }}",
+              "type": "string"
+            },
+            {
+              "id": "fe3ef645-0c2c-4fa1-a9d2-ab82b3ae3438",
+              "name": "message_id",
+              "value": "=\t{{ $('Format Email Response').first().json.message_id }}",
+              "type": "string"
+            },
+            {
+              "id": "22894c08-7798-4c29-8aec-e4c90daeb680",
+              "name": "channel",
+              "value": "email",
+              "type": "string"
+            },
+            {
+              "id": "0902e2fd-5c20-45f1-8e3f-65458b686d18",
+              "name": "delivery_status",
+              "value": "failed_gmail_error",
+              "type": "string"
+            },
+            {
+              "id": "6db66d97-a42d-4772-8b0a-e66504540aa4",
+              "name": "delivery_method",
+              "value": "gmail",
+              "type": "string"
+            },
+            {
+              "id": "aee27c84-ce6e-412c-b5d1-beb78523c582",
+              "name": "error_message",
+              "value": "={{ $json.error?.message || $json.message || 'Gmail delivery failed' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1712,
+        192
+      ],
+      "id": "bc68d824-0e5b-4f63-af6e-b1306da0a0f7",
+      "name": "Prepare Gmail Delivery Failure"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Message_ID": "={{ $('Format Email Response').first().json.message_id }}",
+            "AI_Response": "={{ $('Format Email Response').item.json.final_response }}"
+          },
+          "matchingColumns": [
+            "Message_ID"
+          ],
+          "schema": [
+            {
+              "id": "Conversation_ID",
+              "displayName": "Conversation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Sender_Type",
+              "displayName": "Sender_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Response",
+              "displayName": "AI_Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Response_Status",
+              "displayName": "Response_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Handled_By",
+              "displayName": "Handled_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1920,
+        176
+      ],
+      "id": "46506048-9304-4fc7-9de5-47b4255a37e5",
+      "name": "Log Gmail Delivery Failure"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({\n  success: false,\n  channel: \"email\",\n  customer_id: $('Prepare Gmail Delivery Failure').first().json.customer_id,\n  message_id: $('Prepare Gmail Delivery Failure').first().json.message_id,\n  delivery_status: \"failed_gmail_error\",\n  delivery_method: \"gmail\",\n  simulated: false,\n  error_message: $('Prepare Gmail Delivery Failure').first().json.error_message,\n  timestamp: $now.toISO()\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2128,
+        192
+      ],
+      "id": "75e027b0-3961-4c78-9799-ed85818aaaa0",
+      "name": "Return Gmail Failure Acknowledgment"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({\n  success: true,\n  channel: \"email\",\n  customer_id: $('Format Email Response').first().json.customer_id,\n  message_id: $('Format Email Response').first().json.message_id,\n  recipient_email: $('Format Email Response').first().json.email_to,\n  delivery_status: \"sent\",\n  delivery_method: \"gmail\",\n  simulated: false,\n  timestamp: $now.toISO()\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1968,
+        384
+      ],
+      "id": "3471bbe9-dbf0-44ad-bfdc-fbb4eadfe2f8",
+      "name": "Return Email Success Acknowledgment"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({\n  \"success\": false,\n  \"channel\": \"email\",\n  \"customer_id\": $(\"Format Email Response\").first().json.customer_id,\n  \"message_id\": $(\"Format Email Response\").first().json.message_id,\n  \"delivery_status\": \"failed_missing_email\",\n  \"delivery_method\": \"none\",\n  \"simulated\": false,\n  \"reason\": \"Missing or invalid customer email address\"\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1776,
+        512
+      ],
+      "id": "43d454a3-cf75-47ec-8ab8-719150d277ec",
+      "name": "Return Missing Email Acknowledgment"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({\n  success: true,\n  channel: \"chat\",\n  customer_id: $('Format Chat Response').first().json.customer_id,\n  message_id: $('Format Chat Response').first().json.message_id,\n  response: $('Format Chat Response').first().json.formatted_chat_response,\n  delivery_status: \"chat_response_processed\",\n  delivery_method: \"webhook\",\n  simulated: true,\n  timestamp: $now.toISO()\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1408,
+        160
+      ],
+      "id": "d740563b-65f8-4770-908b-d5125402c0b2",
+      "name": "Return Chat Delivery Acknowledgment"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1248,
+        64
+      ],
+      "id": "dc944fcb-5388-4986-8404-8578ca351913",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{{ JSON.stringify({\n  success: false,\n  channel: $('Validate and Prepare Delivery').first().json.channel,\n  customer_id: $('Validate and Prepare Delivery').first().json.customer_id,\n  message_id: $('Validate and Prepare Delivery').first().json.message_id,\n  delivery_status: \"escalated_unsupported_channel\",\n  delivery_method: \"none\",\n  simulated: false,\n  requires_human: true,\n  escalation_alert_status: \"sent\",\n  reason: \"Unsupported delivery channel requiring human assistance\",\n  timestamp: $now.toISO()\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1632,
+        -192
+      ],
+      "id": "0536270a-9f70-46cf-afc7-58effd67fc41",
+      "name": "Return Unknown Channel Escalation Acknowledgment"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{{ JSON.stringify({\n  success: false,\n  channel: $('Validate and Prepare Delivery').first().json.channel,\n  customer_id: $('Validate and Prepare Delivery').first().json.customer_id,\n  message_id: $('Validate and Prepare Delivery').first().json.message_id,\n  delivery_status: \"escalated_unsupported_channel\",\n  delivery_method: \"none\",\n  simulated: false,\n  requires_human: true,\n  escalation_alert_status: \"failed\",\n  error_message: $json.error?.message || $json.message || \"Failed to send escalation alert\",\n  reason: \"Unsupported delivery channel requiring human assistance\",\n  timestamp: $now.toISO()\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1552,
+        0
+      ],
+      "id": "23f9d2d6-f800-4b15-a371-167ebf437d42",
+      "name": "Return Escalation Alert Failure Acknowledgment"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.wsapi.chat/messages/text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "YOUR_WSAPI_API_KEY"
+            },
+            {
+              "name": "X-Instance-Id",
+              "value": "YOUR_WSAPI_INSTANCE_ID"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "to",
+              "value": "={{ $json.wa_phone + '@s.whatsapp.net' }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.formatted_wa_response.replace(/\\\\n/g, '\\n') }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1536,
+        640
+      ],
+      "id": "83de6296-f5bc-4d16-9358-d6253a7753b6",
+      "name": "Send WhatsApp Message via WSAPI.",
+      "alwaysOutputData": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_CRM_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Conversations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Message_ID": "={{ $('Edit Fields').item.json.message_id }}",
+            "Session_ID": "={{ $('Edit Fields').item.json.session_id }}",
+            "Response_Status": "wsapi_send_failed",
+            "Handled_By": "ai"
+          },
+          "matchingColumns": [
+            "Message_ID"
+          ],
+          "schema": [
+            {
+              "id": "Conversation_ID",
+              "displayName": "Conversation_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer_ID",
+              "displayName": "Customer_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Channel",
+              "displayName": "Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Message_ID",
+              "displayName": "Message_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Sender_Type",
+              "displayName": "Sender_Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Intent",
+              "displayName": "Intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "AI_Response",
+              "displayName": "AI_Response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Response_Status",
+              "displayName": "Response_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Session_ID",
+              "displayName": "Session_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Handled_By",
+              "displayName": "Handled_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Context_Used",
+              "displayName": "Context_Used",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Escalation_Flag",
+              "displayName": "Escalation_Flag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1840,
+        880
+      ],
+      "id": "c3a3bb4a-c00d-4be1-b602-41d53b44ea11",
+      "name": "Log WhatsApp Send Failure."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Response Package": {
+      "main": [
+        [
+          {
+            "node": "Validate and Prepare Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and Prepare Delivery": {
+      "main": [
+        [
+          {
+            "node": "Is Response Eligible for Delivery?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route By Source Channel": {
+      "main": [
+        [
+          {
+            "node": "Log Unknown Channel Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Chat Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Email Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format WhatsApp Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "Format Chat Response": {
+      "main": [
+        [
+          {
+            "node": "Log Chat Delivery1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deliver Chat Response1": {
+      "main": [
+        []
+      ]
+    },
+    "Format Email Response": {
+      "main": [
+        [
+          {
+            "node": "Has Valid Email Address?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Valid Email Address?": {
+      "main": [
+        [
+          {
+            "node": "Send Email Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Missing Email - Cannot Deliver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Missing Email - Cannot Deliver": {
+      "main": [
+        [
+          {
+            "node": "Return Missing Email Acknowledgment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email Response": {
+      "main": [
+        [
+          {
+            "node": "Log Email Delivery Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Gmail Delivery Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format WhatsApp Response": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Missing Phone - Cannot Deliver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Missing Phone - Cannot Deliver": {
+      "main": [
+        [
+          {
+            "node": "Return Missing Phone Acknowledgment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Unknown Channel Error": {
+      "main": [
+        [
+          {
+            "node": "Requires Human Escalation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Requires Human Escalation?": {
+      "main": [
+        [
+          {
+            "node": "Send Escalation Alert to Support Team",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp Message via WSAPI.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Response Eligible for Delivery?": {
+      "main": [
+        [
+          {
+            "node": "Route By Source Channel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Blocked Delivery Acknowledgment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log WhatsApp Delivery Status": {
+      "main": [
+        [
+          {
+            "node": "Return Delivery Acknowledgment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Gmail Delivery Failure": {
+      "main": [
+        [
+          {
+            "node": "Log Gmail Delivery Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Gmail Delivery Failure": {
+      "main": [
+        [
+          {
+            "node": "Return Gmail Failure Acknowledgment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Email Delivery Status": {
+      "main": [
+        [
+          {
+            "node": "Return Email Success Acknowledgment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Chat Delivery1": {
+      "main": [
+        [
+          {
+            "node": "Return Chat Delivery Acknowledgment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Escalation Alert to Support Team": {
+      "main": [
+        [
+          {
+            "node": "Return Unknown Channel Escalation Acknowledgment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Escalation Alert Failure Acknowledgment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send WhatsApp Message via WSAPI.": {
+      "main": [
+        [
+          {
+            "node": "Log WhatsApp Delivery Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log WhatsApp Send Failure.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
