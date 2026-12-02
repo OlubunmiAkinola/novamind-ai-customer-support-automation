@@ -2026,13 +2026,13 @@ Due to the width and complexity of the implemented Escalation Handler, visual ev
 
 #### Figure 5C — Escalation Notifications and CRM Synchronization
 
-![NovaMind Academy escalation notifications and CRM synchronization](05b-escalation-notifications-and-crm-sync.png)
+![NovaMind Academy escalation notifications and CRM synchronization](./05b-escalation-notifications-and-crm-sync.png)
 
 *Figure 5C — Detailed escalation record management and notification components illustrating new escalation record creation, existing escalation record updates, the separate escalation identity review alert, escalation type routing, Gmail notification branches, customer escalation status updates, conversation escalation flag updates, and escalation processing confirmation.*
 
 **Evidence Status:** Reviewed, sanitized, and published.
 
-[View full-resolution escalation notifications and CRM synchronization screenshot](05b-escalation-notifications-and-crm-sync.png)
+[View full-resolution escalation notifications and CRM synchronization screenshot](./05b-escalation-notifications-and-crm-sync.png)
 
 ---
 
