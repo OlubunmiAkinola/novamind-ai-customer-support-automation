@@ -14,8 +14,8 @@ Support and Human Escalation System.
 | WF-01 | Email Intake | Published |
 | WF-02 | WhatsApp Intake | Published |
 | WF-03 | Central Customer Identification and CRM | Published |
-| WF-04 | AI Understanding Engine | Pending upload |
-| WF-05 | Escalation Handler | Pending upload |
+| WF-04 | AI Understanding Engine | Published |
+| WF-05 | Escalation Handler | Published |
 | WF-06 | Response Delivery Router | Pending upload |
 | WF-07 | Human Support Dashboard API | Pending upload |
 
@@ -2172,7 +2172,40 @@ Its human-in-the-loop design contributes to:
 The architecture is intended to support responsible AI-assisted customer service rather than unrestricted autonomous customer support.
 
 Human support personnel remain responsible for investigating and resolving issues that require human judgment or operational intervention.
+```mermaid
+flowchart TD
+    A["Customer Communication"]
+    B["Central Customer Identification and CRM"]
+    C["AI Understanding Engine"]
+    D{"Requires Human Escalation?"}
+    E["AI Response Ready"]
+    F["Escalation Handler"]
+    G[("Escalation Records")]
+    H["Gmail Support Notification"]
+    I["Human Support Dashboard API"]
+    J["Human Support Dashboard"]
+    K["Human Support Personnel"]
+    L["Case Assignment and Investigation"]
+    M["Human Case Resolution"]
 
+    A --> B
+    B --> C
+    C --> D
+
+    D -->|No| E
+    D -->|Yes| F
+
+    F --> G
+    F --> H
+
+    G --> I
+    I --> J
+
+    H --> K
+    J --> K
+
+    K --> L
+    L --> M
 ---
 
 ### Architectural Design Considerations
