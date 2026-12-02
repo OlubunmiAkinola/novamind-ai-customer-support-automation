@@ -2273,14 +2273,6 @@ The workflow should therefore be evaluated alongside the project's system archit
 - [Main Project README](../../README.md)
 
 ---
-## Related Documentation
-
-- [System Architecture](../../documentation/system-architecture.md)
-- [Workflow Guide](../../documentation/workflow-guide.md)
-- [Testing and Validation](../../documentation/testing-and-validation.md)
-- [Workflow Exports](../../workflows/)
-
----
 
 [Return to Screenshots and Visual Evidence](../README.md)
 
