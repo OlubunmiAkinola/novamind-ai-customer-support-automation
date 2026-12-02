@@ -3622,18 +3622,6 @@ Execution-based testing and controlled functional validation are addressed separ
 
 ---
 
-### Related Project Documentation
-
-| Documentation | Description |
-|---|---|
-| [System Architecture](../../documentation/system-architecture.md) | Overall system design and component relationships |
-| [Workflow Guide](../../documentation/workflow-guide.md) | Workflow responsibilities and integration architecture |
-| [CRM Data Model](../../documentation/crm-data-model.md) | Centralized CRM structure and record relationships |
-| [Escalation Lifecycle](../../documentation/escalation-lifecycle.md) | Human escalation processing and case management |
-| [Setup Guide](../../documentation/setup-guide.md) | Configuration and implementation guidance |
-| [Testing and Validation](../../documentation/testing-and-validation.md) | Controlled functional and end-to-end testing |
-
----
 
 ### Workflow Summary
 
