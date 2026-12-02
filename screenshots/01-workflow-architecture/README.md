@@ -1921,24 +1921,38 @@ Human support case management is performed through the separate dashboard and as
 
 ```mermaid
 flowchart TD
-    A[Customer Communication]
-    A --> B[Central Customer Identification and CRM]
-    B --> C[AI Understanding Engine]
-    C --> D{Requires Human Escalation?}
+    A["Customer Communication"]
+    B["Central Customer Identification and CRM"]
+    C["AI Understanding Engine"]
+    D{"Requires Human Escalation?"}
+    E["AI Response Ready"]
+    F["Escalation Handler"]
+    G[("Escalation Records")]
+    H["Gmail Support Notification"]
+    I["Human Support Dashboard API"]
+    J["Human Support Dashboard"]
+    K["Human Support Personnel"]
+    L["Case Assignment and Investigation"]
+    M["Human Case Resolution"]
 
-    D -->|No| E[AI Response Ready]
-    D -->|Yes| F[Escalation Handler]
+    A --> B
+    B --> C
+    C --> D
 
-    F --> G[(Escalation Records)]
-    F --> H[Gmail Support Notification]
+    D -->|No| E
+    D -->|Yes| F
 
-    G --> I[Human Support Dashboard API]
-    I --> J[Human Support Dashboard]
-    H --> K[Human Support Personnel]
+    F --> G
+    F --> H
+
+    G --> I
+    I --> J
+
+    H --> K
     J --> K
 
-    K --> L[Case Assignment and Investigation]
-    L --> M[Human Support Resolution]
+    K --> L
+    L --> M
 ```
 
 The Escalation Handler supports escalation initiation and processing.
@@ -2060,30 +2074,40 @@ Execution-based validation is addressed separately within the project's testing 
 
 ```mermaid
 flowchart TD
-    A[Website Chat]
-    B[Email Intake]
-    C[WhatsApp Intake]
+    A["Website Chat"]
+    B["Email Intake"]
+    C["WhatsApp Intake"]
 
-    A --> D[Central Customer Identification and CRM]
+    D["Central Customer<br/>Identification and CRM"]
+    E["AI Understanding<br/>Engine"]
+    F["Escalation Handler"]
+
+    G[("Google Sheets CRM")]
+    H["Gmail Notifications"]
+    I["Human Support<br/>Dashboard API"]
+    J["Human Support<br/>Dashboard"]
+    K["Human Support Personnel"]
+
+    A --> D
     B --> D
     C --> D
 
-    D --> E[AI Understanding Engine]
-    E -->|Where Required| F[Escalation Handler]
+    D --> E
+    E -->|Where required| F
 
-    F -->|Retrieve and Update| G[(Google Sheets CRM)]
-    G -->|Available Customer and Escalation Context| F
+    F -->|CRM updates| G
+    G -->|CRM context| F
 
-    F --> H[Gmail]
-    H --> I[Human Support Personnel]
+    F --> H
 
-    G --> J[Human Support Dashboard API]
-    J --> K[Human Support Dashboard]
-    K --> I
+    G -->|Case records| I
+    I -->|Case updates| G
 
-    I -->|Human Case Management| K
-    K -->|Case Management Requests| J
-    J -->|Applicable CRM Updates| G
+    I -->|Case information| J
+    J -->|Case actions| I
+
+    H --> K
+    J --> K
 ```
 
 The integration diagram provides a simplified architectural representation of the Escalation Handler and its relationships with other system components.
