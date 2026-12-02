@@ -11,7 +11,7 @@ Support and Human Escalation System.
 
 | Evidence ID | Workflow | Publication Status |
 |---|---|---|
-| WF-01 | Email Intake | Pending upload |
+| WF-01 | Email Intake | Published |
 | WF-02 | WhatsApp Intake | Pending upload |
 | WF-03 | Central Customer Identification and CRM | Pending upload |
 | WF-04 | AI Understanding Engine | Pending upload |
@@ -49,7 +49,13 @@ Support and Human Escalation System.
 
 ### Visual Evidence
 
-Screenshot reviewed and awaiting repository upload.
+![NovaMind Academy Email Intake Workflow](./01-email-intake-workflow.png)
+
+*Figure 1 — NovaMind Academy Email Intake workflow illustrating Gmail message reception, email field normalization, message identifier generation, structured message preparation, and integration with centralized customer processing.*
+
+**Evidence Status:** Reviewed, sanitized, and published.
+
+[View full-resolution workflow screenshot](./01-email-intake-workflow.png)
 
 ### Security and Privacy
 
