@@ -1921,19 +1921,19 @@ Human support case management is performed through the separate dashboard and as
 
 ```mermaid
 flowchart TD
-    A["Customer Communication"]
-    B["Central Customer Identification and CRM"]
-    C["AI Understanding Engine"]
-    D{"Requires Human Escalation?"}
-    E["AI Response Ready"]
-    F["Escalation Handler"]
-    G[("Escalation Records")]
-    H["Gmail Support Notification"]
-    I["Human Support Dashboard API"]
-    J["Human Support Dashboard"]
-    K["Human Support Personnel"]
-    L["Case Assignment and Investigation"]
-    M["Human Case Resolution"]
+    A["Customer Message"]
+    B["Central CRM"]
+    C["AI Engine"]
+    D{"Human Help?"}
+    E["AI Response"]
+    F["Escalation"]
+    G[("Case Records")]
+    H["Gmail Alert"]
+    I["Dashboard API"]
+    J["Support Dashboard"]
+    K["Support Agent"]
+    L["Case Review"]
+    M["Case Resolution"]
 
     A --> B
     B --> C
@@ -1955,11 +1955,9 @@ flowchart TD
     L --> M
 ```
 
-The Escalation Handler supports escalation initiation and processing.
+The architecture is intended to support responsible AI-assisted customer service rather than unrestricted autonomous customer support.
 
-The Human Support Dashboard API supports separate human-managed case operations.
-
-These components work together to support the broader escalation lifecycle without combining every responsibility into a single workflow.
+Human support personnel remain responsible for investigating and resolving issues that require human judgment or operational intervention.
 
 ---
 
@@ -2078,33 +2076,33 @@ flowchart TD
     B["Email Intake"]
     C["WhatsApp Intake"]
 
-    D["Central Customer<br/>Identification and CRM"]
-    E["AI Understanding<br/>Engine"]
-    F["Escalation Handler"]
+    D["Central CRM"]
+    E["AI Engine"]
+    F["Escalation"]
 
-    G[("Google Sheets CRM")]
-    H["Gmail Notifications"]
-    I["Human Support<br/>Dashboard API"]
-    J["Human Support<br/>Dashboard"]
-    K["Human Support Personnel"]
+    G[("Sheets CRM")]
+    H["Gmail Alerts"]
+    I["Dashboard API"]
+    J["Support Dashboard"]
+    K["Support Team"]
 
     A --> D
     B --> D
     C --> D
 
     D --> E
-    E -->|Where required| F
+    E -->|If required| F
 
-    F -->|CRM updates| G
-    G -->|CRM context| F
+    F -->|Updates| G
+    G -->|Context| F
 
     F --> H
 
-    G -->|Case records| I
-    I -->|Case updates| G
+    G -->|Records| I
+    I -->|Updates| G
 
-    I -->|Case information| J
-    J -->|Case actions| I
+    I -->|Case Data| J
+    J -->|Actions| I
 
     H --> K
     J --> K
@@ -2172,45 +2170,13 @@ Its human-in-the-loop design contributes to:
 The architecture is intended to support responsible AI-assisted customer service rather than unrestricted autonomous customer support.
 
 Human support personnel remain responsible for investigating and resolving issues that require human judgment or operational intervention.
-```mermaid
-flowchart TD
-    A["Customer Communication"]
-    B["Central Customer Identification and CRM"]
-    C["AI Understanding Engine"]
-    D{"Requires Human Escalation?"}
-    E["AI Response Ready"]
-    F["Escalation Handler"]
-    G[("Escalation Records")]
-    H["Gmail Support Notification"]
-    I["Human Support Dashboard API"]
-    J["Human Support Dashboard"]
-    K["Human Support Personnel"]
-    L["Case Assignment and Investigation"]
-    M["Human Case Resolution"]
 
-    A --> B
-    B --> C
-    C --> D
-
-    D -->|No| E
-    D -->|Yes| F
-
-    F --> G
-    F --> H
-
-    G --> I
-    I --> J
-
-    H --> K
-    J --> K
-
-    K --> L
-    L --> M
 ---
 
 ### Architectural Design Considerations
 
 The implemented Escalation Handler illustrates several workflow architecture principles.
+
 
 | Design Principle | Architectural Representation |
 |---|---|
@@ -2317,17 +2283,6 @@ The workflow should therefore be evaluated alongside the project's system archit
 | [Testing and Validation](../../documentation/testing-and-validation.md) | Controlled functional and end-to-end testing evidence |
 | [Setup Guide](../../documentation/setup-guide.md) | Environment configuration and implementation guidance |
 | [Main Project README](../../README.md) | Overall project overview and portfolio documentation |
-
----
-### Related Project Documentation
-
-- [System Architecture](../../documentation/system-architecture.md)
-- [Workflow Guide](../../documentation/workflow-guide.md)
-- [CRM Data Model](../../documentation/crm-data-model.md)
-- [Escalation Lifecycle](../../documentation/escalation-lifecycle.md)
-- [Testing and Validation](../../documentation/testing-and-validation.md)
-- [Setup Guide](../../documentation/setup-guide.md)
-- [Main Project README](../../README.md)
 
 ---
 
