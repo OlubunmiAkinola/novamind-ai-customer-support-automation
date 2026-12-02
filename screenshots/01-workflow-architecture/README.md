@@ -16,7 +16,7 @@ Support and Human Escalation System.
 | WF-03 | Central Customer Identification and CRM | Published |
 | WF-04 | AI Understanding Engine | Published |
 | WF-05 | Escalation Handler | Published |
-| WF-06 | Response Delivery Router | Pending upload |
+| WF-06 | Response Delivery Router | Published |
 | WF-07 | Human Support Dashboard API | Pending upload |
 
 ---
@@ -2271,7 +2271,1381 @@ The standard escalation confirmation node represents workflow processing confirm
 The workflow should therefore be evaluated alongside the project's system architecture, implementation documentation, escalation lifecycle documentation, and controlled testing evidence.
 
 ---
+---
 
+## WF-06 — Response Delivery Router
+
+### Workflow Identification
+
+| Attribute | Details |
+|---|---|
+| Workflow ID | WF-06 |
+| Workflow Name | NovaMind: Central - Response Delivery Router |
+| Workflow Category | Central Response Delivery and Communication |
+| Automation Platform | n8n |
+| Trigger Type | Webhook — HTTP POST |
+| Routing Method | Rule-Based Source Channel Routing |
+| Supported Channels | Website Chat, Email, WhatsApp |
+| Email Integration | Gmail |
+| WhatsApp Integration | WSAPI through HTTP Request |
+| CRM Integration | Google Sheets |
+| Processing Approach | Validation, Conditional Routing, Channel-Specific Formatting and Delivery |
+| Exception Handling | Blocked Delivery, Missing Contact Information, Unknown Channels and Delivery Failures |
+| Human Support Integration | Conditional Gmail Escalation Notification |
+| Workflow Export | [06-response-delivery-router.json](../../workflows/06-response-delivery-router.json) |
+| Visual Evidence | Four Architectural Screenshots |
+| Project Context | BigBrain n8n Internship |
+
+---
+
+### Workflow Overview
+
+The Response Delivery Router serves as the centralized outbound communication and response delivery component of the NovaMind Academy AI-Powered Multi-Channel Customer Support and Human Escalation System.
+
+The workflow receives prepared response packages from the upstream customer support architecture, evaluates their eligibility for delivery, identifies the applicable communication channel, and performs the corresponding channel-specific processing operations.
+
+Rather than implementing separate response delivery logic independently within every customer intake workflow, the architecture consolidates applicable outbound communication responsibilities into a dedicated central workflow.
+
+This separation supports a more modular approach to customer communication, response processing, operational monitoring, and exception management.
+
+The workflow incorporates website chat processing, Gmail-based email delivery, WhatsApp communication through an external messaging API, Google Sheets delivery logging, and conditional human support notification.
+
+It also includes dedicated processing routes for responses that are not eligible for delivery, missing recipient information, unsupported communication channels, and applicable delivery failures.
+
+The Response Delivery Router is not responsible for independently generating AI responses, determining the complete customer identity, or managing the entire human support case lifecycle.
+
+Those responsibilities are distributed across other components of the NovaMind Academy architecture.
+
+---
+
+### Primary Workflow Objectives
+
+The Response Delivery Router was designed to support the following objectives:
+
+- Centralize applicable outbound customer communication.
+- Receive structured response packages from upstream workflows.
+- Validate and prepare response information.
+- Evaluate response delivery eligibility.
+- Prevent ineligible responses from proceeding through normal delivery routes.
+- Identify the applicable source communication channel.
+- Apply channel-specific response formatting.
+- Support website chat response processing.
+- Facilitate Gmail-based customer communication.
+- Facilitate WhatsApp communication through WSAPI.
+- Identify missing or unsuitable recipient information.
+- Maintain applicable delivery-related CRM records.
+- Capture supported delivery failure information.
+- Handle unsupported communication channels.
+- Support conditional human escalation notifications.
+- Return structured acknowledgments through applicable webhook response routes.
+- Maintain separation between AI response generation and outbound communication.
+
+---
+
+### Business Problem Addressed
+
+Multi-channel customer support environments frequently require different communication mechanisms for different customer interaction channels.
+
+Website chat, email, and WhatsApp do not necessarily share the same response structure, recipient requirements, delivery mechanisms, or failure-handling processes.
+
+Without a centralized response delivery architecture, businesses may encounter operational challenges such as:
+
+- Duplicated communication logic.
+- Inconsistent response formatting.
+- Incorrect channel selection.
+- Missing recipient information.
+- Untracked delivery failures.
+- Limited visibility into communication outcomes.
+- Fragmented customer communication records.
+- Increased maintenance complexity.
+- Inconsistent exception handling.
+- Unnecessary manual intervention.
+- Difficulty coordinating AI-generated responses with human support requirements.
+
+The Response Delivery Router addresses these architectural challenges by providing a dedicated processing layer between upstream customer support intelligence and applicable outbound communication mechanisms.
+
+Its design supports more structured and maintainable customer communication operations.
+
+---
+
+### Architectural Position Within the System
+
+The Response Delivery Router operates within a broader modular customer support architecture.
+
+Customer intake, identity management, conversation context preparation, AI understanding, escalation processing, and response delivery are assigned to separate but interconnected workflow components.
+
+```mermaid
+flowchart TD
+    A["Website Chat"]
+    B["Email Intake"]
+    C["WhatsApp Intake"]
+    D["Central CRM"]
+    E["AI Engine"]
+    F["Escalation Handler"]
+    G["Response Router"]
+    H["Chat Response"]
+    I["Gmail Delivery"]
+    J["WhatsApp API"]
+    K[("Sheets CRM")]
+    L["Support Team"]
+
+    A --> D
+    B --> D
+    C --> D
+
+    D --> E
+    E -->|If required| F
+    E -->|AI Result| D
+    D -->|Eligible Response| G
+
+    G --> H
+    G --> I
+    G --> J
+    G --> K
+
+    F --> K
+    F --> L
+    G -->|Conditional Alert| L
+```
+
+The diagram represents the simplified logical relationships between the Response Delivery Router and other major system components.
+
+It does not represent every internal workflow invocation, conditional expression, or response payload.
+
+---
+
+### High-Level Workflow Architecture
+
+The workflow is organized around several major processing components:
+
+| Processing Component | Principal Responsibility |
+|---|---|
+| Response Intake | Receive an incoming response package |
+| Validation and Preparation | Prepare response information for delivery evaluation |
+| Delivery Eligibility | Determine whether normal delivery processing should proceed |
+| Source Channel Routing | Select the applicable communication route |
+| Website Chat Processing | Format and log chat responses and return an acknowledgment |
+| Email Processing | Validate recipient information and process Gmail delivery |
+| WhatsApp Processing | Prepare and process messaging API requests |
+| Unknown Channel Handling | Record unsupported channel information |
+| Human Support Notification | Send an applicable escalation alert |
+| Delivery Logging | Maintain relevant Google Sheets records |
+| Acknowledgment Processing | Return supported workflow response outcomes |
+
+```mermaid
+flowchart TD
+    A["Response Package"]
+    B["Validate Response"]
+    C{"Eligible?"}
+    D["Blocked Response"]
+    E{"Source Channel"}
+    F["Chat Processing"]
+    G["Email Processing"]
+    H["WhatsApp Processing"]
+    I["Unknown Channel"]
+
+    A --> B
+    B --> C
+
+    C -->|No| D
+    C -->|Yes| E
+
+    E -->|Chat| F
+    E -->|Email| G
+    E -->|WhatsApp| H
+    E -->|Unknown| I
+```
+
+---
+
+### Technology and Integration Components
+
+| Technology | Workflow Application |
+|---|---|
+| n8n Webhook | Receive response packages through HTTP POST |
+| n8n Code | Validate and format response information |
+| n8n IF | Evaluate conditional processing requirements |
+| n8n Switch | Route responses by source channel |
+| n8n Edit Fields | Prepare applicable delivery or failure information |
+| Gmail | Process email responses and support notifications |
+| HTTP Request | Communicate with the WhatsApp messaging API |
+| Google Sheets | Record applicable communication and delivery outcomes |
+| Respond to Webhook | Return structured workflow acknowledgments |
+| WSAPI | External WhatsApp messaging integration |
+
+---
+
+### Detailed Workflow Component Breakdown
+
+#### Response Intake and Validation
+
+| Workflow Node | Node Type | Principal Responsibility |
+|---|---|---|
+| Receive Response Package | Webhook | Receive an incoming response package |
+| Validate and Prepare Delivery | Code | Validate and prepare applicable response information |
+| Is Response Eligible for Delivery? | IF | Evaluate delivery eligibility |
+| Return Blocked Delivery Acknowledgment | Respond to Webhook | Return an acknowledgment for a blocked response |
+| Route By Source Channel | Switch | Select the applicable communication route |
+
+#### Website Chat Processing
+
+| Workflow Node | Node Type | Principal Responsibility |
+|---|---|---|
+| Format Chat Response | Code | Prepare channel-specific chat response information |
+| Log Chat Delivery1 | Google Sheets | Update applicable chat delivery information |
+| Return Chat Delivery Acknowledgment | Respond to Webhook | Return the applicable chat response acknowledgment |
+| Deliver Chat Response1 | Deactivated Webhook Response Node | Inactive component not included in the connected execution route |
+
+#### Email Processing
+
+| Workflow Node | Node Type | Principal Responsibility |
+|---|---|---|
+| Format Email Response | Code | Prepare email-specific response information |
+| Has Valid Email Address? | IF | Evaluate applicable email recipient requirements |
+| Send Email Response | Gmail | Process the outbound email request |
+| Log Email Delivery Success | Google Sheets | Record the applicable successful email operation |
+| Return Email Success Acknowledgment | Respond to Webhook | Return the applicable success acknowledgment |
+| Prepare Gmail Delivery Failure | Edit Fields | Prepare information associated with an email failure |
+| Log Gmail Delivery Failure | Google Sheets | Record applicable Gmail failure information |
+| Return Gmail Failure Acknowledgment | Respond to Webhook | Return an email failure acknowledgment |
+| Log Missing Email - Cannot Deliver | Google Sheets | Record the missing or unsuitable email information |
+| Return Missing Email Acknowledgment | Respond to Webhook | Return the applicable missing-email acknowledgment |
+
+#### WhatsApp Processing
+
+| Workflow Node | Node Type | Principal Responsibility |
+|---|---|---|
+| Format WhatsApp Response | Code | Prepare WhatsApp-specific response information |
+| If | IF | Evaluate applicable WhatsApp recipient requirements |
+| Edit Fields | Edit Fields | Prepare information for the messaging API request |
+| Send WhatsApp Message via WSAPI | HTTP Request | Submit the applicable WhatsApp messaging request |
+| Log WhatsApp Delivery Status | Google Sheets | Record the applicable successful API operation |
+| Return Delivery Acknowledgment | Respond to Webhook | Return the applicable delivery acknowledgment |
+| Log Missing Phone - Cannot Deliver | Google Sheets | Record missing or unsuitable phone information |
+| Return Missing Phone Acknowledgment | Respond to Webhook | Return the applicable missing-phone acknowledgment |
+| Log WhatsApp Send Failure | Google Sheets | Record applicable WhatsApp API failure information |
+
+#### Unknown Channel and Escalation Processing
+
+| Workflow Node | Node Type | Principal Responsibility |
+|---|---|---|
+| Log Unknown Channel Error | Google Sheets | Record unsupported communication channel information |
+| Requires Human Escalation? | IF | Evaluate whether an applicable human support alert is required |
+| Send Escalation Alert to Support Team | Gmail | Send the applicable support notification |
+| Return Unknown Channel Escalation Acknowledgment | Respond to Webhook | Return an acknowledgment associated with the successful alert route |
+| Return Escalation Alert Failure Acknowledgment | Respond to Webhook | Return an acknowledgment associated with an alert failure |
+| Respond to Webhook | Respond to Webhook | Return the applicable response when human escalation is not required |
+
+Node descriptions are based on the visible workflow architecture, node labels, integration types, and connected processing routes.
+
+Some longer node labels are presented descriptively for readability.
+
+---
+
+### Response Package Intake
+
+The workflow begins with the Receive Response Package node.
+
+This component uses an n8n Webhook configured to receive an incoming HTTP POST request.
+
+The webhook provides an entry point through which applicable upstream components can submit response information for delivery processing.
+
+The incoming response package may contain information associated with:
+
+- Customer identification.
+- Conversation identification.
+- Source communication channel.
+- Prepared customer response.
+- Available recipient information.
+- Delivery eligibility.
+- Escalation-related context.
+- Operational processing information.
+
+The precise payload structure depends on the implemented webhook and upstream workflow configuration.
+
+The intake mechanism separates response delivery responsibilities from the components responsible for customer message understanding and AI response generation.
+
+---
+
+### Response Validation and Preparation
+
+Following response intake, the workflow invokes the Validate and Prepare Delivery node.
+
+This Code node represents the centralized preparation stage of the response delivery architecture.
+
+Its architectural purpose is to prepare incoming information for subsequent eligibility evaluation and communication routing.
+
+Centralized preparation supports more consistent downstream processing by reducing the need to repeat common preparation logic independently across every communication branch.
+
+The exact validation conditions, field transformations, and eligibility expressions are defined within the implemented workflow configuration.
+
+```mermaid
+flowchart TD
+    A["Incoming Package"]
+    B["Validate and Prepare"]
+    C["Prepared Context"]
+    D{"Delivery Eligible?"}
+    E["Channel Router"]
+    F["Blocked Acknowledgment"]
+
+    A --> B
+    B --> C
+    C --> D
+
+    D -->|Yes| E
+    D -->|No| F
+```
+
+---
+
+### Response Delivery Eligibility
+
+The Is Response Eligible for Delivery? node introduces a conditional control before normal channel-specific processing.
+
+The workflow exposes two visible processing routes.
+
+| Eligibility Outcome | Processing Route |
+|---|---|
+| Eligible | Route By Source Channel |
+| Not Eligible | Return Blocked Delivery Acknowledgment |
+
+This architectural control provides a mechanism for preventing responses that do not satisfy the configured delivery requirements from proceeding through normal outbound communication routes.
+
+The eligibility decision is particularly relevant in an AI-assisted customer support environment where not every generated or prepared response should necessarily be delivered automatically.
+
+The existence of this conditional control does not independently establish that every possible inappropriate response will be detected or blocked.
+
+Its effectiveness depends on the implemented validation logic and upstream response information.
+
+---
+
+### Blocked Delivery Processing
+
+When the delivery eligibility condition evaluates to false, the workflow routes the response to the Return Blocked Delivery Acknowledgment node.
+
+This branch bypasses normal website chat, email, and WhatsApp processing.
+
+```mermaid
+flowchart TD
+    A["Prepared Response"]
+    B{"Eligible?"}
+    C["Blocked Delivery"]
+    D["Return Acknowledgment"]
+    E["Channel Router"]
+
+    A --> B
+    B -->|No| C
+    C --> D
+    B -->|Yes| E
+```
+
+The blocked delivery acknowledgment provides a mechanism for communicating the applicable processing outcome to the requesting component.
+
+The visible blocked branch does not contain a separate Google Sheets logging node.
+
+Therefore, independent blocked-delivery CRM logging should not be inferred from this branch alone.
+
+---
+
+### Rule-Based Source Channel Routing
+
+Responses that satisfy the delivery eligibility condition proceed to the Route By Source Channel node.
+
+This component uses an n8n Switch node operating in Rules mode.
+
+The visible workflow architecture contains four output routes.
+
+| Visible Output | Processing Route |
+|---|---|
+| Output 0 | Unknown Channel Handling |
+| Output 1 | Website Chat Processing |
+| Output 2 | Email Processing |
+| Output 3 | WhatsApp Processing |
+
+```mermaid
+flowchart TD
+    A["Eligible Response"]
+    B{"Source Channel"}
+    C["Unknown Channel"]
+    D["Website Chat"]
+    E["Email"]
+    F["WhatsApp"]
+
+    A --> B
+
+    B -->|Output 0| C
+    B -->|Output 1| D
+    B -->|Output 2| E
+    B -->|Output 3| F
+```
+
+The routing architecture separates communication mechanisms while retaining a common response intake and validation process.
+
+This approach supports modular channel-specific processing without requiring independent copies of the complete response delivery workflow.
+
+---
+
+### Website Chat Response Processing
+
+The website chat processing route supports the preparation of response information associated with website-based customer interactions.
+
+The visible connected route consists of:
+
+1. Format Chat Response.
+2. Log Chat Delivery1.
+3. Return Chat Delivery Acknowledgment.
+
+The Format Chat Response node prepares applicable chat-specific response information.
+
+The Log Chat Delivery1 node uses Google Sheets to update relevant delivery-related information.
+
+The Return Chat Delivery Acknowledgment node provides a webhook response mechanism for returning the applicable processing outcome.
+
+```mermaid
+flowchart TD
+    A["Chat Route"]
+    B["Format Chat"]
+    C["Log Chat Delivery"]
+    D["Return Acknowledgment"]
+
+    A --> B
+    B --> C
+    C --> D
+```
+
+The website chat route differs from the email and WhatsApp routes because the visible connected architecture does not invoke a separate external outbound messaging provider.
+
+Instead, it incorporates response formatting, CRM logging, and webhook acknowledgment processing.
+
+The exact response payload and customer-facing presentation depend on the connected application and implemented webhook configuration.
+
+---
+
+### Deactivated Chat Delivery Component
+
+The workflow canvas also contains a node named Deliver Chat Response1.
+
+This node is visibly deactivated and disconnected from the active processing routes shown in the architectural screenshots.
+
+```mermaid
+flowchart TD
+    A["Chat Route"]
+    B["Format Chat"]
+    C["CRM Logging"]
+    D["Chat Acknowledgment"]
+    E["Inactive Chat Node"]
+
+    A --> B
+    B --> C
+    C --> D
+
+    style E fill:#eeeeee,stroke:#999999,stroke-dasharray:5 5
+```
+
+The inactive component is retained within the architectural evidence because it is present in the implemented workflow canvas.
+
+It should not be interpreted as an active delivery mechanism or an additional executed processing stage.
+
+The connected chat acknowledgment route represents the applicable visible processing architecture.
+
+---
+
+### Email Response Processing
+
+The email branch supports channel-specific response preparation and Gmail-based customer communication.
+
+The route begins with the Format Email Response node.
+
+The prepared email information is subsequently evaluated by the Has Valid Email Address? node.
+
+This conditional component determines whether the response should proceed to the Gmail sending operation or the missing-email exception route.
+
+```mermaid
+flowchart TD
+    A["Email Route"]
+    B["Format Email"]
+    C{"Valid Email?"}
+    D["Send via Gmail"]
+    E["Log Missing Email"]
+    F["Missing Email Ack"]
+
+    A --> B
+    B --> C
+
+    C -->|Yes| D
+    C -->|No| E
+    E --> F
+```
+
+The email branch demonstrates the architectural separation of recipient evaluation, communication processing, operational logging, and acknowledgment generation.
+
+---
+
+### Email Recipient Validation
+
+The Has Valid Email Address? node introduces a recipient-related conditional control before the Gmail operation.
+
+| Evaluation Outcome | Processing Action |
+|---|---|
+| True | Proceed to Send Email Response |
+| False | Record missing or unsuitable email information |
+
+The conditional route supports the prevention of applicable email sending attempts when the configured recipient requirements are not satisfied.
+
+The exact email validation expression is not established by the workflow screenshot alone.
+
+The presence of this node should not be interpreted as independent verification that a recipient mailbox exists or that every accepted email address is deliverable.
+
+---
+
+### Gmail Delivery Success Route
+
+When the Gmail operation follows its success output, the workflow proceeds to the applicable email delivery success logging component.
+
+The route subsequently invokes the Return Email Success Acknowledgment node.
+
+```mermaid
+flowchart TD
+    A["Valid Email"]
+    B["Send Email"]
+    C["Success Output"]
+    D["Log Email Success"]
+    E["Return Success Ack"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+```
+
+This architecture supports the recording and acknowledgment of a successful Gmail operation.
+
+A successful sending operation does not independently establish that the recipient opened, read, or received the message in their primary inbox.
+
+Recipient-side delivery and engagement verification would require additional evidence or integration capabilities.
+
+---
+
+### Gmail Delivery Failure Route
+
+The Send Email Response node also exposes a separate error output.
+
+When the Gmail operation follows this output, the visible workflow invokes:
+
+1. Prepare Gmail Delivery Failure.
+2. Log Gmail Delivery Failure.
+3. Return Gmail Failure Acknowledgment.
+
+```mermaid
+flowchart TD
+    A["Send Email"]
+    B["Error Output"]
+    C["Prepare Failure"]
+    D["Log Gmail Failure"]
+    E["Return Failure Ack"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+```
+
+The failure preparation component provides a dedicated stage for preparing applicable error-related information before CRM logging.
+
+The Google Sheets logging component supports operational visibility into the applicable failure outcome.
+
+The final webhook response component provides a mechanism for communicating the failure outcome to the requesting component.
+
+This architecture demonstrates explicit Gmail error handling rather than assuming that every sending operation succeeds.
+
+---
+
+### Missing Email Exception Handling
+
+When the email recipient condition evaluates to false, the workflow bypasses the Gmail sending operation.
+
+The visible exception route consists of:
+
+- Log Missing Email - Cannot Deliver.
+- Return Missing Email Acknowledgment.
+
+```mermaid
+flowchart TD
+    A["Email Response"]
+    B{"Valid Email?"}
+    C["Cannot Deliver"]
+    D["Log Missing Email"]
+    E["Return Missing Email Ack"]
+
+    A --> B
+    B -->|No| C
+    C --> D
+    D --> E
+```
+
+This route supports structured processing of responses that cannot proceed through the configured email delivery mechanism.
+
+It also provides a mechanism for distinguishing recipient-related exceptions from failures encountered during an attempted Gmail operation.
+
+---
+
+### WhatsApp Response Processing
+
+The WhatsApp branch supports channel-specific response formatting and outbound messaging through WSAPI.
+
+The visible route begins with the Format WhatsApp Response node.
+
+An IF node subsequently evaluates the applicable recipient-related condition.
+
+Responses satisfying the configured condition proceed to the Edit Fields node and then to the Send WhatsApp Message via WSAPI node.
+
+Responses that do not satisfy the condition proceed to the missing-phone exception route.
+
+```mermaid
+flowchart TD
+    A["WhatsApp Route"]
+    B["Format Response"]
+    C{"Recipient Eligible?"}
+    D["Prepare API Fields"]
+    E["Send via WSAPI"]
+    F["Log Missing Phone"]
+    G["Missing Phone Ack"]
+
+    A --> B
+    B --> C
+
+    C -->|Yes| D
+    D --> E
+
+    C -->|No| F
+    F --> G
+```
+
+This design separates WhatsApp response preparation from the external messaging API operation.
+
+---
+
+### WhatsApp API Integration
+
+The Send WhatsApp Message via WSAPI node uses an n8n HTTP Request component.
+
+Its architectural responsibility is to submit the applicable outbound messaging request to the configured external WhatsApp integration.
+
+The preceding Edit Fields node provides a dedicated preparation stage for information required by the messaging operation.
+
+The visible integration demonstrates how the centralized customer support architecture can communicate with an external messaging service without embedding WhatsApp-specific communication logic within the AI Understanding Engine.
+
+```mermaid
+flowchart LR
+    A["Prepared Response"]
+    B["Edit Fields"]
+    C["HTTP Request"]
+    D["WSAPI"]
+
+    A --> B
+    B --> C
+    C --> D
+```
+
+Private API endpoint information has been concealed within the published visual evidence.
+
+Authentication credentials, request headers, private configuration values, and live customer information are intentionally excluded from the architectural documentation.
+
+---
+
+### WhatsApp Delivery Success Route
+
+The WhatsApp HTTP Request node exposes a success output.
+
+The visible success route proceeds through:
+
+1. Log WhatsApp Delivery Status.
+2. Return Delivery Acknowledgment.
+
+```mermaid
+flowchart TD
+    A["WSAPI Request"]
+    B["Success Output"]
+    C["Log Delivery Status"]
+    D["Return Delivery Ack"]
+
+    A --> B
+    B --> C
+    C --> D
+```
+
+The Google Sheets component is visibly configured with an append-or-update operation.
+
+This architecture supports the recording of applicable WhatsApp API operation outcomes.
+
+A successful HTTP Request operation does not independently establish that the recipient received or read the WhatsApp message.
+
+Such confirmation would require appropriate provider delivery receipts or other recipient-side evidence.
+
+---
+
+### WhatsApp Send Failure Route
+
+The WhatsApp HTTP Request node also exposes an error output.
+
+This route is connected to the Log WhatsApp Send Failure node.
+
+```mermaid
+flowchart TD
+    A["WSAPI Request"]
+    B["Error Output"]
+    C["Log Send Failure"]
+
+    A --> B
+    B --> C
+```
+
+The visible Google Sheets component uses an append-or-update operation to record applicable failure information.
+
+Unlike the visible Gmail failure route, the WhatsApp send failure branch does not show a connected downstream Respond to Webhook node.
+
+This is an important architectural distinction.
+
+The visual evidence establishes the presence of a dedicated WhatsApp failure logging route but does not establish a separate explicit failure acknowledgment following that logging operation.
+
+The final webhook behavior for this branch depends on the implemented workflow and webhook response configuration.
+
+---
+
+### Missing Phone Exception Handling
+
+When the WhatsApp recipient-related condition evaluates to false, the workflow bypasses the external messaging API request.
+
+The visible route consists of:
+
+- Log Missing Phone - Cannot Deliver.
+- Return Missing Phone Acknowledgment.
+
+```mermaid
+flowchart TD
+    A["WhatsApp Response"]
+    B{"Recipient Eligible?"}
+    C["Cannot Deliver"]
+    D["Log Missing Phone"]
+    E["Return Missing Phone Ack"]
+
+    A --> B
+    B -->|No| C
+    C --> D
+    D --> E
+```
+
+The route supports structured handling of responses that cannot proceed through the configured WhatsApp messaging mechanism because applicable recipient requirements are not satisfied.
+
+The exact phone validation and normalization conditions depend on the implemented workflow configuration.
+
+---
+
+### Unknown Channel Handling
+
+The source channel routing architecture includes a dedicated unknown channel processing route.
+
+Responses assigned to this route proceed to the Log Unknown Channel Error node.
+
+This Google Sheets component supports the recording of applicable unsupported communication channel information.
+
+The workflow then invokes the Requires Human Escalation? node.
+
+```mermaid
+flowchart TD
+    A["Unknown Channel"]
+    B["Log Channel Error"]
+    C{"Human Escalation?"}
+    D["Notify Support"]
+    E["Return Response"]
+
+    A --> B
+    B --> C
+
+    C -->|Yes| D
+    C -->|No| E
+```
+
+The unknown channel route provides an explicit architectural mechanism for processing responses that cannot be assigned to the supported website chat, email, or WhatsApp communication routes.
+
+---
+
+### Conditional Human Support Notification
+
+When the unknown channel escalation condition evaluates to true, the workflow invokes the Send Escalation Alert to Support Team node.
+
+This component uses Gmail to process the applicable human support notification.
+
+The Gmail node exposes separate success and error outputs.
+
+```mermaid
+flowchart TD
+    A["Unknown Channel"]
+    B["Log Channel Error"]
+    C{"Human Help?"}
+    D["Send Gmail Alert"]
+    E["Return Response"]
+    F["Alert Success Ack"]
+    G["Alert Failure Ack"]
+
+    A --> B
+    B --> C
+
+    C -->|Yes| D
+    C -->|No| E
+
+    D -->|Success| F
+    D -->|Error| G
+```
+
+The success route returns an acknowledgment associated with the applicable escalation notification operation.
+
+The error route returns an acknowledgment associated with the notification failure.
+
+This notification mechanism supports human awareness of applicable communication exceptions.
+
+It does not independently establish that a new escalation case is created, assigned, investigated, or resolved through this branch.
+
+Broader escalation record management and human case management responsibilities are addressed by the Escalation Handler and Human Support Dashboard API.
+
+---
+
+### Delivery Outcome and Exception Matrix
+
+| Processing Scenario | Visible Workflow Action | Explicit Acknowledgment Route |
+|---|---|---|
+| Response Not Eligible | Block normal delivery processing | Yes |
+| Website Chat Response | Format and log chat information | Yes |
+| Email Operation Success | Log applicable email success | Yes |
+| Gmail Operation Failure | Prepare and log failure information | Yes |
+| Missing Email | Log recipient exception | Yes |
+| WhatsApp API Success | Log applicable delivery status | Yes |
+| WhatsApp API Failure | Log send failure information | Not visible after logging |
+| Missing Phone | Log recipient exception | Yes |
+| Unknown Channel Without Escalation | Log error and return response | Yes |
+| Unknown Channel Alert Success | Process applicable support notification | Yes |
+| Unknown Channel Alert Failure | Return applicable notification failure response | Yes |
+
+This matrix describes visible architectural processing routes.
+
+It does not represent an independently executed test result for every scenario.
+
+---
+
+### CRM Delivery Logging Architecture
+
+Google Sheets provides the centralized record-management integration used by applicable branches of the Response Delivery Router.
+
+The visible workflow includes logging components associated with:
+
+- Website chat delivery.
+- Email delivery success.
+- Gmail delivery failure.
+- Missing email information.
+- WhatsApp delivery status.
+- WhatsApp send failure.
+- Missing phone information.
+- Unknown communication channels.
+
+```mermaid
+flowchart TD
+    A["Chat Logging"]
+    B["Email Success"]
+    C["Email Failure"]
+    D["Missing Email"]
+    E["WhatsApp Status"]
+    F["WhatsApp Failure"]
+    G["Missing Phone"]
+    H["Unknown Channel"]
+    I[("Sheets CRM")]
+
+    A --> I
+    B --> I
+    C --> I
+    D --> I
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+```
+
+The diagram represents the logical relationship between delivery-related logging components and centralized CRM storage.
+
+It does not imply that every logging component updates the same worksheet, record, or field.
+
+The exact worksheet selections, record matching conditions, and field mappings depend on the implemented Google Sheets node configuration.
+
+---
+
+### Operational Significance of Delivery Logging
+
+Delivery-related logging supports a more structured approach to communication monitoring and operational investigation.
+
+Potential operational benefits include:
+
+- Improved visibility into communication processing.
+- More structured investigation of delivery failures.
+- Identification of missing recipient information.
+- Better understanding of unsupported channel conditions.
+- Improved traceability of applicable outbound operations.
+- More informed customer support follow-up.
+- Reduced reliance on isolated execution logs.
+- Support for future communication performance reporting.
+
+These benefits represent the intended architectural value of centralized delivery logging.
+
+The screenshots do not establish measured improvements in delivery performance, operational efficiency, or customer satisfaction.
+
+---
+
+### Webhook Acknowledgment Architecture
+
+The workflow incorporates multiple Respond to Webhook components across applicable processing branches.
+
+These components provide mechanisms for returning structured processing outcomes to the requesting system.
+
+```mermaid
+flowchart TD
+    A["Response Processing"]
+    B["Successful Operation"]
+    C["Blocked Operation"]
+    D["Recipient Exception"]
+    E["Delivery Failure"]
+    F["Alert Outcome"]
+    G["Webhook Response"]
+
+    A --> B
+    A --> C
+    A --> D
+    A --> E
+    A --> F
+
+    B --> G
+    C --> G
+    D --> G
+    E --> G
+    F --> G
+```
+
+The diagram illustrates the general acknowledgment design used across applicable routes.
+
+It does not imply that every individual failure branch has a dedicated acknowledgment node.
+
+In particular, the visible WhatsApp send failure branch terminates at its failure logging component without a separate connected acknowledgment node.
+
+---
+
+### Separation of Architectural Responsibilities
+
+The Response Delivery Router demonstrates separation between customer support intelligence, communication delivery, operational logging, and human support management.
+
+| System Component | Principal Responsibility |
+|---|---|
+| Email Intake | Receive and normalize incoming email information |
+| WhatsApp Intake | Receive and normalize incoming WhatsApp information |
+| Central Customer Identification and CRM | Manage customer identity and conversation context |
+| AI Understanding Engine | Interpret customer messages and prepare applicable AI responses |
+| Escalation Handler | Process applicable escalation records and notifications |
+| Response Delivery Router | Process eligible outbound responses and communication outcomes |
+| Human Support Dashboard API | Support human-managed case retrieval and management |
+| Google Sheets CRM | Maintain applicable customer, conversation and escalation records |
+| Human Support Personnel | Investigate and resolve issues requiring human intervention |
+
+This separation supports modular development and more focused maintenance of individual workflow responsibilities.
+
+---
+
+### Human-in-the-Loop Design Significance
+
+The Response Delivery Router contributes to the broader human-in-the-loop customer support architecture by incorporating delivery eligibility controls and conditional support notifications.
+
+It does not assume that every response should be automatically delivered.
+
+It also provides a mechanism for notifying human support personnel when applicable unknown channel conditions require escalation.
+
+```mermaid
+flowchart TD
+    A["Prepared Response"]
+    B{"Eligible?"}
+    C["Blocked Response"]
+    D{"Known Channel?"}
+    E["Channel Processing"]
+    F["Log Channel Error"]
+    G{"Human Help?"}
+    H["Support Alert"]
+    I["Return Response"]
+    J["Support Review"]
+
+    A --> B
+
+    B -->|No| C
+    B -->|Yes| D
+
+    D -->|Yes| E
+    D -->|No| F
+
+    F --> G
+    G -->|Yes| H
+    G -->|No| I
+
+    H --> J
+```
+
+The architecture supports responsible AI-assisted customer communication by separating automatic response delivery from applicable human support requirements.
+
+Human investigation and case resolution remain separate responsibilities.
+
+---
+
+### Integration Architecture
+
+```mermaid
+flowchart TD
+    A["Central CRM"]
+    B["AI Engine"]
+    C["Response Router"]
+    D["Chat Response"]
+    E["Gmail"]
+    F["WhatsApp API"]
+    G[("Sheets CRM")]
+    H["Support Team"]
+    I["Escalation Handler"]
+    J["Dashboard API"]
+    K["Support Dashboard"]
+
+    A --> B
+    B --> A
+    A --> C
+
+    C --> D
+    C --> E
+    C --> F
+    C --> G
+    C -->|Alert| H
+
+    B -->|If required| I
+    I --> G
+    I --> H
+
+    G --> J
+    J --> K
+    K --> H
+```
+
+The integration diagram provides a simplified architectural representation of the Response Delivery Router and its relationships with other system components.
+
+The Response Delivery Router acts as a dedicated communication processing layer rather than replacing the responsibilities of the Central CRM, AI Understanding Engine, Escalation Handler, or Human Support Dashboard API.
+
+---
+
+### Visual Evidence
+
+Due to the width and complexity of the implemented Response Delivery Router, visual evidence is presented through one complete architectural screenshot and three detailed component screenshots.
+
+This approach preserves visibility of the overall workflow while providing more readable evidence of individual processing branches.
+
+---
+
+#### Figure 6A — Complete Response Delivery Router Architecture
+
+![Figure 6A - Complete Response Delivery Router Architecture](./06-response-delivery-router.png)
+
+**Figure 6A:** Complete architectural view of the NovaMind Academy Response Delivery Router workflow.
+
+[View full-resolution screenshot](./06-response-delivery-router.png)
+
+The screenshot demonstrates the overall workflow structure, including:
+
+- Response package intake.
+- Validation and preparation.
+- Delivery eligibility evaluation.
+- Blocked delivery processing.
+- Source channel routing.
+- Website chat processing.
+- Gmail response delivery.
+- WhatsApp API integration.
+- Unknown channel processing.
+- Conditional human support notification.
+- Delivery-related CRM logging.
+- Success and failure processing routes.
+- Applicable webhook acknowledgment components.
+- The deactivated chat response component.
+
+The screenshot provides architectural evidence of the centralized response delivery design.
+
+---
+
+#### Figure 6B — Response Validation and Channel Routing
+
+![Figure 6B - Response Validation and Channel Routing](./06a-response-validation-and-channel-routing.png)
+
+**Figure 6B:** Detailed architectural view of response intake, validation, delivery eligibility, and source channel routing.
+
+[View full-resolution screenshot](./06a-response-validation-and-channel-routing.png)
+
+The screenshot highlights the following components:
+
+| Component | Architectural Significance |
+|---|---|
+| Receive Response Package | Centralized response intake |
+| Validate and Prepare Delivery | Common preparation stage |
+| Is Response Eligible for Delivery? | Conditional delivery control |
+| Return Blocked Delivery Acknowledgment | Explicit blocked response handling |
+| Route By Source Channel | Rule-based communication routing |
+
+This screenshot demonstrates the architectural controls applied before responses proceed through channel-specific processing.
+
+---
+
+#### Figure 6C — Chat, Email and Unknown Channel Processing
+
+![Figure 6C - Chat Email and Unknown Channel Processing](./06b-chat-email-and-unknown-channel-processing.png)
+
+**Figure 6C:** Detailed architectural view of website chat processing, Gmail response delivery, unknown channel handling, and applicable human support notifications.
+
+[View full-resolution screenshot](./06b-chat-email-and-unknown-channel-processing.png)
+
+The screenshot demonstrates:
+
+- Website chat response formatting.
+- Chat delivery logging.
+- Chat acknowledgment processing.
+- Email response formatting.
+- Email recipient evaluation.
+- Gmail response processing.
+- Email success logging.
+- Gmail failure preparation.
+- Gmail failure logging.
+- Missing email exception handling.
+- Unknown channel error logging.
+- Conditional human escalation evaluation.
+- Gmail support notifications.
+- Notification success and failure acknowledgments.
+- The deactivated Deliver Chat Response1 component.
+
+This screenshot provides detailed evidence of the communication and exception processing architecture associated with the upper and middle workflow branches.
+
+---
+
+#### Figure 6D — WhatsApp Delivery and Exception Handling
+
+![Figure 6D - WhatsApp Delivery and Exception Handling](./06c-whatsapp-delivery-and-exception-handling.png)
+
+**Figure 6D:** Detailed architectural view of WhatsApp response preparation, external messaging API integration, delivery logging, and recipient-related exception handling.
+
+[View full-resolution screenshot](./06c-whatsapp-delivery-and-exception-handling.png)
+
+The screenshot demonstrates:
+
+- WhatsApp response formatting.
+- Conditional recipient evaluation.
+- API request field preparation.
+- HTTP Request integration with WSAPI.
+- Successful API operation logging.
+- Delivery acknowledgment processing.
+- Missing phone exception logging.
+- Missing phone acknowledgment processing.
+- WhatsApp send failure logging.
+
+The visible WhatsApp failure logging branch does not contain a separate connected downstream acknowledgment component.
+
+Private endpoint information has been concealed to protect the integration configuration.
+
+---
+
+### Visual Evidence Summary
+
+| Figure | Evidence Category | Filename |
+|---|---|---|
+| Figure 6A | Complete Workflow Architecture | `06-response-delivery-router.png` |
+| Figure 6B | Response Validation and Channel Routing | `06a-response-validation-and-channel-routing.png` |
+| Figure 6C | Chat, Email and Unknown Channel Processing | `06b-chat-email-and-unknown-channel-processing.png` |
+| Figure 6D | WhatsApp Delivery and Exception Handling | `06c-whatsapp-delivery-and-exception-handling.png` |
+
+---
+
+### Architectural Design Considerations
+
+#### Centralized Communication Processing
+
+The workflow consolidates applicable outbound communication responsibilities into a dedicated response delivery component.
+
+This supports architectural consistency and reduces the need to duplicate common response preparation and routing logic.
+
+#### Modular Channel Integration
+
+Website chat, email, and WhatsApp processing are organized into distinct branches.
+
+This separation supports channel-specific configuration, troubleshooting, and future maintenance.
+
+#### Conditional Delivery Controls
+
+Delivery eligibility evaluation introduces an architectural control before normal communication processing.
+
+Recipient-related conditions provide additional controls within the email and WhatsApp branches.
+
+#### Explicit Exception Handling
+
+Dedicated branches address applicable unsupported channels, missing recipient information, Gmail failures, and WhatsApp API failures.
+
+#### Operational Traceability
+
+Google Sheets logging components provide mechanisms for maintaining applicable communication-related operational information.
+
+#### Human Support Coordination
+
+Conditional Gmail notifications support human awareness of applicable unknown channel exceptions.
+
+#### Integration Maintainability
+
+Separating external communication mechanisms from AI response generation supports more focused maintenance of individual integrations.
+
+---
+
+### Business and Operational Value
+
+The Response Delivery Router demonstrates how centralized communication automation can support more structured customer support operations.
+
+| Business Requirement | Architectural Contribution |
+|---|---|
+| Multi-Channel Communication | Dedicated website chat, email and WhatsApp routes |
+| Communication Consistency | Centralized validation and response preparation |
+| Operational Control | Conditional delivery eligibility |
+| Recipient Management | Email and phone-related evaluation |
+| Exception Visibility | Dedicated error and failure logging |
+| Human Support Coordination | Conditional support notifications |
+| CRM Traceability | Delivery-related Google Sheets operations |
+| Maintainability | Modular communication branches |
+| Integration Flexibility | Separation of AI processing and communication providers |
+| Operational Investigation | Distinct success and failure processing routes |
+
+These contributions illustrate the intended business value of the implemented architecture.
+
+No quantified improvements in response time, delivery reliability, customer satisfaction, operational cost, or staff productivity are claimed without supporting measurement.
+
+---
+
+### Security and Privacy Considerations
+
+The published workflow screenshots have been reviewed for visible sensitive configuration information.
+
+The visual evidence excludes or conceals applicable private integration details.
+
+Security and privacy considerations include:
+
+- Protecting live webhook URLs.
+- Protecting private server addresses.
+- Protecting internal workflow identifiers.
+- Protecting API credentials and authentication tokens.
+- Concealing private messaging API endpoint information.
+- Avoiding publication of authentication headers.
+- Avoiding publication of live customer contact information.
+- Protecting Google Sheets access credentials.
+- Avoiding publication of private execution payloads.
+- Restricting access to customer communication records.
+- Applying appropriate access controls to external integrations.
+- Using sanitized workflow exports for portfolio publication.
+
+The screenshots demonstrate architectural structure rather than complete security configuration.
+
+The absence of visible credentials in a screenshot does not independently establish that the deployed workflow satisfies all production security requirements.
+
+---
+
+### Implementation Limitations
+
+The Response Delivery Router represents an implemented component of a controlled customer support automation prototype.
+
+The following limitations are relevant when interpreting its architectural evidence.
+
+| Limitation | Interpretation |
+|---|---|
+| Deactivated Chat Component | Deliver Chat Response1 is not part of the connected active processing route |
+| WhatsApp Failure Acknowledgment | No separate downstream acknowledgment node is visible after WhatsApp failure logging |
+| Recipient Validation | Exact email and phone validation conditions are not established by screenshots |
+| Provider Success | Successful API operations do not independently prove recipient-side delivery |
+| Read Receipts | Recipient read confirmation is not established by the visible workflow |
+| Automatic Retries | A dedicated automatic retry mechanism is not established by the visible architecture |
+| Delivery Deduplication | Complete outbound message deduplication is not independently established |
+| CRM Field Mapping | Exact delivery logging field mappings require configuration inspection |
+| Webhook Authentication | Complete authentication and authorization controls are not established by screenshots |
+| Production Performance | High-volume throughput and latency are not independently established |
+| Provider Reliability | Continuous external service availability is not guaranteed |
+| Human Case Management | The workflow does not independently manage the complete escalation lifecycle |
+
+These limitations distinguish demonstrated architectural capabilities from features requiring additional configuration inspection, execution testing, or production validation.
+
+---
+
+### Future Enhancement Opportunities
+
+Potential future improvements include:
+
+- Adding an explicit WhatsApp failure acknowledgment.
+- Standardizing acknowledgment structures across applicable routes.
+- Introducing controlled retry mechanisms.
+- Implementing idempotent outbound communication controls.
+- Adding provider delivery receipt processing.
+- Supporting recipient-side delivery confirmation where available.
+- Introducing centralized communication monitoring.
+- Implementing structured error classification.
+- Adding dead-letter processing for unresolved delivery failures.
+- Improving integration health monitoring.
+- Introducing configurable rate limiting.
+- Strengthening webhook authentication and authorization.
+- Expanding communication audit logging.
+- Supporting additional communication channels.
+- Migrating operational logging to a more scalable storage architecture where required.
+
+These items represent potential future enhancements rather than claims of currently implemented functionality.
+
+---
+
+### Evidence Scope and Validation Boundaries
+
+The published screenshots establish visible evidence of the implemented Response Delivery Router architecture.
+
+They demonstrate the presence of applicable workflow nodes, integrations, conditional branches, logging components, and acknowledgment mechanisms.
+
+The screenshots do not independently establish:
+
+- Successful execution of every visible processing route.
+- Complete correctness of every internal expression.
+- Successful delivery of every generated customer response.
+- Recipient-side delivery or read confirmation.
+- Complete prevention of duplicate communication.
+- Production-scale reliability.
+- Comprehensive security compliance.
+- Successful operation under every external provider failure condition.
+
+Execution-based testing and controlled functional validation are addressed separately within the project's testing documentation.
+
+---
+
+### Related Project Documentation
+
+| Documentation | Description |
+|---|---|
+| [System Architecture](../../documentation/system-architecture.md) | Overall system design and component relationships |
+| [Workflow Guide](../../documentation/workflow-guide.md) | Workflow responsibilities and integration architecture |
+| [CRM Data Model](../../documentation/crm-data-model.md) | Centralized CRM structure and record relationships |
+| [Escalation Lifecycle](../../documentation/escalation-lifecycle.md) | Human escalation processing and case management |
+| [Setup Guide](../../documentation/setup-guide.md) | Configuration and implementation guidance |
+| [Testing and Validation](../../documentation/testing-and-validation.md) | Controlled functional and end-to-end testing |
+
+---
+
+### Workflow Summary
+
+The Response Delivery Router demonstrates a centralized approach to outbound communication within the NovaMind Academy AI-Powered Multi-Channel Customer Support and Human Escalation System.
+
+The workflow incorporates response intake, preparation, delivery eligibility evaluation, rule-based source channel routing, website chat processing, Gmail communication, WhatsApp API integration, operational logging, exception handling, and applicable human support notifications.
+
+Its architecture demonstrates the separation of AI-generated customer support responses from channel-specific communication responsibilities.
+
+The implemented design provides a foundation for structured multi-channel communication while retaining explicit architectural boundaries and opportunities for future reliability, monitoring, and security improvements.
+
+---
 ### Related Project Documentation
 
 | Documentation | Description |
