@@ -12,7 +12,7 @@ Support and Human Escalation System.
 | Evidence ID | Workflow | Publication Status |
 |---|---|---|
 | WF-01 | Email Intake | Published |
-| WF-02 | WhatsApp Intake | Pending upload |
+| WF-02 | WhatsApp Intake | Published |
 | WF-03 | Central Customer Identification and CRM | Pending upload |
 | WF-04 | AI Understanding Engine | Pending upload |
 | WF-05 | Escalation Handler | Pending upload |
@@ -69,6 +69,92 @@ structure and integration design. Successful runtime
 execution is documented separately.
 
 ---
+
+## 02. WhatsApp Intake Workflow
+
+**Evidence ID:** WF-02
+
+**Workflow:** Channel 03 - WhatsApp (Live)
+
+**Platform:** n8n
+
+**Validation Reference:** VAL-03
+
+### Workflow Responsibilities
+
+- Receive incoming WhatsApp messages through a webhook.
+- Validate incoming customer messages.
+- Prevent messages that fail the applicable validation conditions from proceeding through the main processing route.
+- Extract and normalize applicable WhatsApp message fields.
+- Generate unique message identifiers.
+- Prepare structured message envelopes.
+- Submit normalized customer information for centralized processing.
+- Support customer identification and cross-channel conversation continuity.
+
+### Implementation Components
+
+1. Receive WhatsApp Message.
+2. Is Valid Incoming Customer Message?
+3. Normalize WhatsApp Data.
+4. Generate Message ID and Build Envelope.
+5. Central Customer ID Workflow.
+
+### Workflow Processing Logic
+
+```mermaid
+flowchart LR
+    A[Receive WhatsApp Message] --> B{Valid Incoming Customer Message?}
+    B -->|True| C[Normalize WhatsApp Data]
+    B -->|False| D[End Processing]
+    C --> E[Generate Message ID and Build Envelope]
+    E --> F[Central Customer ID Workflow]
+```
+
+The diagram represents the principal logical processing route visible in the implemented workflow.
+
+### Visual Evidence
+
+![NovaMind Academy WhatsApp Intake Workflow](./02-whatsapp-intake-workflow.png)
+
+*Figure 2 — NovaMind Academy WhatsApp Intake workflow illustrating webhook-based message reception, conditional message validation, data normalization, message identifier generation, structured message preparation, and integration with centralized customer processing.*
+
+**Evidence Status:** Reviewed, sanitized, and published.
+
+[View full-resolution workflow screenshot](./02-whatsapp-intake-workflow.png)
+
+### Technical Significance
+
+The WhatsApp Intake workflow demonstrates the application of:
+
+- Webhook-based communication integration.
+- Conditional workflow routing.
+- Incoming message validation.
+- Data normalization.
+- Structured message preparation.
+- Message-level identification.
+- Modular workflow integration.
+- Centralized customer support architecture.
+
+The workflow separates channel-specific message reception from centralized customer identification and subsequent AI-assisted processing.
+
+This separation supports maintainability and consistent customer processing across supported communication channels.
+
+### Security and Privacy
+
+Private infrastructure information has been obscured in the reviewed screenshot.
+
+The public visual evidence does not intentionally expose webhook addresses, authentication credentials, customer telephone numbers, or sensitive execution payloads.
+
+### Evidence Interpretation
+
+The workflow canvas demonstrates implementation structure, conditional routing, and integration design.
+
+Successful runtime execution and live WhatsApp communication are documented separately through applicable controlled testing evidence.
+
+The screenshot does not independently establish guaranteed message delivery or production-scale reliability.
+
+---
+
 
 ## Related Documentation
 
