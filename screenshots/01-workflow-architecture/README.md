@@ -17,7 +17,7 @@ Support and Human Escalation System.
 | WF-04 | AI Understanding Engine | Published |
 | WF-05 | Escalation Handler | Published |
 | WF-06 | Response Delivery Router | Published |
-| WF-07 | Human Support Dashboard API | Pending upload |
+| WF-07 | Human Support Dashboard API | Published |
 
 ---
 
@@ -3634,6 +3634,1573 @@ Its architecture demonstrates the separation of AI-generated customer support re
 The implemented design provides a foundation for structured multi-channel communication while retaining explicit architectural boundaries and opportunities for future reliability, monitoring, and security improvements.
 
 ---
+
+---
+
+## 07. Human Support Dashboard API Workflow
+
+**Evidence ID:** WF-07
+
+**Workflow:** NovaMind: Human Support Dashboard API
+
+**Platform:** n8n
+
+**Workflow Category:** Human-in-the-Loop Operations and Backend API Integration
+
+**Primary Integration:** Lovable Human Support Dashboard
+
+**Data Storage:** Google Sheets CRM
+
+**Implementation Status:** Implemented and functionally tested within a controlled prototype environment
+
+---
+
+### Workflow Overview
+
+The Human Support Dashboard API serves as the dedicated backend integration layer connecting the NovaMind Academy Human Support Dashboard with the centralized Google Sheets CRM.
+
+The workflow enables human support personnel to retrieve escalation information, manage case ownership, update case status, record resolution information, and reopen previously resolved cases when further investigation is required.
+
+It extends the customer support automation architecture beyond AI-generated responses by introducing structured human intervention and operational case management capabilities.
+
+Rather than allowing the customer-facing AI system to independently determine the final outcome of every support issue, the architecture provides a dedicated mechanism through which human support personnel can manage applicable escalated cases.
+
+The workflow represents an important component of the project's human-in-the-loop design.
+
+---
+
+### Workflow Objectives
+
+The primary objectives of the Human Support Dashboard API include:
+
+- Providing a centralized backend interface for human support operations.
+- Receiving dashboard-generated requests through a dedicated webhook.
+- Validating incoming dashboard requests.
+- Routing requests according to their intended operational action.
+- Retrieving escalation records from the centralized CRM.
+- Retrieving associated customer information.
+- Supporting escalation assignment and reassignment.
+- Supporting escalation status updates.
+- Recording human case resolution information.
+- Supporting the reopening of previously resolved cases.
+- Returning structured responses to the dashboard.
+- Maintaining consistency between applicable dashboard operations and CRM records.
+- Providing explicit handling for selected invalid or exceptional requests.
+- Supporting structured human intervention within the wider AI-assisted customer support system.
+
+---
+
+### Workflow Responsibilities
+
+| **Responsibility** | **Implementation Contribution** |
+|---|---|
+| Request Intake | Receives dashboard-generated webhook requests |
+| Request Validation | Evaluates incoming request information |
+| Action Routing | Directs valid requests to applicable processing branches |
+| Escalation Retrieval | Retrieves all or individual escalation records |
+| Customer Retrieval | Retrieves applicable customer information |
+| Agent Assignment | Updates escalation ownership information |
+| Status Management | Updates applicable escalation status information |
+| Case Resolution | Records human resolution information |
+| Case Reopening | Evaluates and processes eligible reopening requests |
+| CRM Synchronization | Performs applicable Google Sheets read and update operations |
+| Response Formatting | Prepares structured dashboard responses |
+| Exception Handling | Returns responses for selected invalid or exceptional conditions |
+| Human Support Enablement | Supports operational intervention following AI escalation |
+
+---
+
+### Architectural Position Within the System
+
+The Human Support Dashboard API operates as a dedicated human support management component within the wider NovaMind Academy architecture.
+
+It does not replace the responsibilities of the Central Customer Identification and CRM workflow, AI Understanding Engine, Escalation Handler, or Response Delivery Router.
+
+Instead, it provides the backend processing mechanisms required for applicable human support dashboard operations.
+
+```mermaid
+flowchart TD
+    A["Customer Message"]
+    B["Central CRM"]
+    C["AI Engine"]
+    D{"Human Help?"}
+    E["AI Response"]
+    F["Escalation Handler"]
+    G[("Sheets CRM")]
+    H["Gmail Alert"]
+    I["Dashboard API"]
+    J["Support Dashboard"]
+    K["Support Agent"]
+
+    A --> B
+    B --> C
+    C --> D
+    D -->|No| E
+    D -->|Yes| F
+    F --> G
+    F --> H
+    G --> I
+    I --> G
+    I --> J
+    J --> I
+    H --> K
+    J --> K
+    K --> J
+```
+
+The diagram illustrates the relationship between automated customer support processing, escalation record management, and human operational intervention.
+
+---
+
+### Technology and Integration Components
+
+| **Technology** | **Architectural Role** |
+|---|---|
+| n8n | Backend workflow orchestration |
+| Webhook | Dashboard request intake |
+| Code Nodes | Request validation and response formatting |
+| IF Nodes | Conditional processing and decision evaluation |
+| Switch Node | Rule-based dashboard action routing |
+| Google Sheets | Customer and escalation record storage |
+| Respond to Webhook | Structured API response delivery |
+| Lovable | Human support dashboard interface |
+| Gmail | Related upstream human escalation notifications |
+
+Gmail notifications are associated with the wider escalation architecture rather than a directly visible Gmail integration within this dashboard API workflow.
+
+---
+
+### High-Level Workflow Architecture
+
+The workflow begins with centralized dashboard request intake and validation.
+
+Valid requests proceed to a rule-based routing component that directs processing to one of six visible operational branches.
+
+Invalid requests are directed to a dedicated validation error response.
+
+```mermaid
+flowchart TD
+    A["Dashboard Request"]
+    B["Validate Request"]
+    C{"Request Valid?"}
+    D["Validation Error"]
+    E["Action Router"]
+    F["Retrieve All Cases"]
+    G["Retrieve One Case"]
+    H["Assign Agent"]
+    I["Update Status"]
+    J["Resolve Case"]
+    K["Reopen Case"]
+
+    A --> B
+    B --> C
+    C -->|No| D
+    C -->|Yes| E
+    E --> F
+    E --> G
+    E --> H
+    E --> I
+    E --> J
+    E --> K
+```
+
+The six action branches provide a centralized API structure for applicable human support dashboard operations.
+
+---
+
+### Workflow Processing Architecture
+
+The Human Support Dashboard API is organized into the following functional processing layers.
+
+| **Processing Layer** | **Purpose** |
+|---|---|
+| Request Intake Layer | Receives dashboard-generated requests |
+| Validation Layer | Evaluates incoming request information |
+| Routing Layer | Selects the applicable operational branch |
+| Data Retrieval Layer | Retrieves customer and escalation records |
+| Data Modification Layer | Updates applicable escalation records |
+| Conditional Evaluation Layer | Evaluates selected reopening conditions |
+| Response Formatting Layer | Prepares structured response information |
+| Response Delivery Layer | Returns applicable webhook responses |
+
+This separation supports a modular approach to dashboard backend processing.
+
+---
+
+### Dashboard Request Intake
+
+#### Receive Dashboard Request
+
+The Receive Dashboard Request node provides the entry point for incoming dashboard requests.
+
+The visible workflow identifies the request intake mechanism as an HTTP POST webhook.
+
+This component provides a centralized interface through which applicable dashboard operations can initiate backend processing.
+
+Its architectural responsibilities include:
+
+- Receiving incoming dashboard requests.
+- Providing a common workflow entry point.
+- Passing request information to the validation component.
+- Supporting centralized processing of multiple dashboard actions.
+
+Private webhook endpoint information is intentionally excluded from the published visual evidence.
+
+---
+
+### Dashboard Request Validation
+
+#### Validate Dashboard Request
+
+The Validate Dashboard Request node provides a dedicated code-based request preparation and validation component.
+
+It processes incoming request information before the workflow evaluates whether the request should proceed.
+
+The visible architecture establishes the presence of a validation mechanism.
+
+The exact validation expressions, required fields, supported action identifiers, and authentication-related conditions require inspection of the applicable workflow configuration.
+
+#### Dashboard Request Valid
+
+The Dashboard Request Valid node evaluates the result of the request validation stage.
+
+The visible conditional structure contains two processing routes.
+
+| **Condition** | **Processing Outcome** |
+|---|---|
+| True | Continue to Route Dashboard Action |
+| False | Continue to Return Validation Error |
+
+```mermaid
+flowchart TD
+    A["Receive Request"]
+    B["Validate Request"]
+    C{"Valid?"}
+    D["Route Action"]
+    E["Return Error"]
+
+    A --> B
+    B --> C
+    C -->|Yes| D
+    C -->|No| E
+```
+
+#### Return Validation Error
+
+The Return Validation Error node provides an explicit webhook response mechanism for requests directed through the invalid request branch.
+
+This introduces a dedicated architectural response path rather than allowing invalid requests to proceed through normal operational processing.
+
+The exact HTTP response status codes and response body structures are not established by the workflow screenshots alone.
+
+---
+
+### Dashboard Action Routing
+
+#### Route Dashboard Action
+
+The Route Dashboard Action node provides rule-based routing for valid dashboard requests.
+
+The visible workflow contains six connected operational routes.
+
+| **Action** | **Operational Purpose** |
+|---|---|
+| Retrieve All Escalations | Retrieve escalation records for dashboard presentation |
+| Retrieve One Escalation | Retrieve an individual escalation and associated customer information |
+| Assign Human Agent | Update applicable case ownership information |
+| Change Case Status | Update applicable escalation status information |
+| Resolve Escalation | Record human resolution information |
+| Reopen Escalation | Evaluate and process eligible reopening requests |
+
+These action descriptions represent the visible operational responsibilities of the routing branches.
+
+They should not be interpreted as the exact internal API action identifiers without configuration inspection.
+
+---
+
+### Escalation Retrieval Architecture
+
+The workflow provides two dedicated retrieval routes.
+
+These routes support escalation list presentation and individual escalation inspection within the human support dashboard.
+
+```mermaid
+flowchart TD
+    A["Action Router"]
+    B["Get All Cases"]
+    C["Get All Customers"]
+    D["Format Case List"]
+    E["Return List"]
+    F["Get One Case"]
+    G["Get Customer"]
+    H["Format Case"]
+    I["Return Case"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+
+    A --> F
+    F --> G
+    G --> H
+    H --> I
+```
+
+---
+
+### Retrieve All Escalations
+
+The first retrieval branch provides the architectural mechanisms required to retrieve escalation records and associated customer information for dashboard presentation.
+
+#### Get All Escalations
+
+Retrieves escalation records through a Google Sheets read operation.
+
+#### Get All Customers
+
+Retrieves customer information through a Google Sheets read operation.
+
+This provides customer-related information that can be used during response preparation.
+
+#### Format Escalations Response
+
+Provides a code-based response formatting stage following escalation and customer retrieval.
+
+The exact record association, filtering, sorting, and response formatting expressions require configuration inspection.
+
+#### Respond to Webhook
+
+Returns the formatted response through the applicable webhook response mechanism.
+
+| **Component** | **Architectural Responsibility** |
+|---|---|
+| Get All Escalations | Escalation record retrieval |
+| Get All Customers | Customer record retrieval |
+| Format Escalations Response | Structured response preparation |
+| Respond to Webhook | Dashboard response delivery |
+
+---
+
+### Retrieve Individual Escalation
+
+The second retrieval branch supports the retrieval of an individual escalation and applicable associated customer information.
+
+#### Get One Escalation
+
+Retrieves an individual escalation record through a Google Sheets read operation.
+
+#### Get Escalation Customer
+
+Retrieves applicable customer information associated with the escalation.
+
+#### Format Single Escalation Response
+
+Provides a code-based formatting component for preparing the individual escalation response.
+
+#### Respond to Webhook1
+
+Returns the prepared response to the requesting dashboard component.
+
+| **Component** | **Architectural Responsibility** |
+|---|---|
+| Get One Escalation | Individual escalation retrieval |
+| Get Escalation Customer | Associated customer retrieval |
+| Format Single Escalation Response | Individual response preparation |
+| Respond to Webhook1 | Webhook response delivery |
+
+The retrieval architecture supports human investigation by making applicable escalation and customer information available through dedicated dashboard operations.
+
+---
+
+### Agent Assignment and Reassignment Architecture
+
+The assignment branch provides the backend processing mechanisms required to update applicable escalation ownership information.
+
+The visible workflow contains a record retrieval operation, record update operation, response formatting component, and webhook response component.
+
+```mermaid
+flowchart TD
+    A["Assignment Request"]
+    B["Get Case Record"]
+    C["Update Assignment"]
+    D["Format Response"]
+    E["Return Response"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+```
+
+#### Get row(s) in sheet
+
+Retrieves applicable record information before the assignment update operation.
+
+#### Update row in sheet
+
+Performs the Google Sheets update operation associated with the assignment request.
+
+#### Format Assignment Response
+
+Prepares the structured response following the assignment update stage.
+
+#### Respond to Assignment Request
+
+Returns the applicable assignment response to the dashboard.
+
+The generic Google Sheets node names are retained here to accurately reflect the implemented workflow.
+
+| **Component** | **Architectural Contribution** |
+|---|---|
+| Get row(s) in sheet | Retrieves applicable record information |
+| Update row in sheet | Updates assignment-related information |
+| Format Assignment Response | Prepares the assignment response |
+| Respond to Assignment Request | Returns the dashboard response |
+
+Assignment and reassignment support operational ownership by enabling applicable escalation records to be associated with human support personnel.
+
+The visible architecture does not independently establish role-based assignment permissions, agent availability checks, workload balancing, or automatic assignment policies.
+
+---
+
+### Escalation Status Management
+
+The status update branch provides a dedicated mechanism for modifying applicable escalation status information.
+
+```mermaid
+flowchart TD
+    A["Status Request"]
+    B["Get Escalation"]
+    C["Update Status"]
+    D["Format Response"]
+    E["Return Response"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+```
+
+#### Get Escalation for Status Update
+
+Retrieves the applicable escalation record before the status update operation.
+
+#### Update Escalation Status
+
+Performs the Google Sheets update operation associated with the requested status change.
+
+#### Format Status Update Response
+
+Prepares structured response information following the update operation.
+
+#### Respond to Status Update
+
+Returns the applicable status update response.
+
+| **Component** | **Architectural Contribution** |
+|---|---|
+| Get Escalation for Status Update | Retrieves the applicable case |
+| Update Escalation Status | Updates case status information |
+| Format Status Update Response | Prepares the status response |
+| Respond to Status Update | Returns the dashboard response |
+
+The status management architecture supports visibility into the operational progression of applicable escalation cases.
+
+The exact permitted status transitions and enforcement rules require inspection of the relevant validation and update configuration.
+
+---
+
+### Escalation Resolution Architecture
+
+The resolution branch provides the backend processing mechanism associated with human case resolution.
+
+The workflow separates case resolution from AI-generated customer response processing.
+
+```mermaid
+flowchart TD
+    A["Resolution Request"]
+    B["Get Escalation"]
+    C["Update Resolution"]
+    D["Format Response"]
+    E["Return Response"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+```
+
+#### Get Escalation for Resolution
+
+Retrieves the applicable escalation record before resolution processing.
+
+#### Update Escalation Resolution
+
+Performs the Google Sheets update operation associated with the resolution request.
+
+#### Format Resolution Response
+
+Prepares the applicable resolution response.
+
+#### Respond to Resolution Request
+
+Returns the structured response to the dashboard.
+
+| **Component** | **Architectural Contribution** |
+|---|---|
+| Get Escalation for Resolution | Retrieves the case before resolution |
+| Update Escalation Resolution | Updates resolution-related information |
+| Format Resolution Response | Prepares the resolution response |
+| Respond to Resolution Request | Returns the dashboard response |
+
+The resolution mechanism supports human accountability by providing a dedicated operational action for recording applicable case outcomes.
+
+A resolution update represents an operational case management action.
+
+It does not independently establish that every underlying customer issue has been successfully corrected or that the customer has confirmed satisfaction.
+
+---
+
+### Escalation Reopening Architecture
+
+The reopening branch provides a more extensive conditional processing structure than the other visible case modification branches.
+
+It evaluates whether the applicable escalation exists, whether it is already open, and whether it satisfies the resolved-case condition before proceeding with the reopening update.
+
+```mermaid
+flowchart TD
+    A["Reopen Request"]
+    B["Get Escalation"]
+    C{"Case Exists?"}
+    D["Not Found Response"]
+    E{"Already Open?"}
+    F["Already Open Response"]
+    G{"Resolved?"}
+    H["Update Reopened Case"]
+    I["Format Response"]
+    J["Return Response"]
+    K["No Connected Route"]
+
+    A --> B
+    B --> C
+    C -->|No| D
+    C -->|Yes| E
+    E -->|Yes| F
+    E -->|No| G
+    G -->|Yes| H
+    H --> I
+    I --> J
+    G -->|No| K
+```
+
+The No Connected Route element represents the visibly unconnected false output of the Escalation Resolved? node.
+
+It is an explanatory diagram element rather than an additional implemented n8n node.
+
+---
+
+### Reopening Request Processing
+
+#### Get Escalation for Reopening
+
+Retrieves the applicable escalation record before reopening evaluation.
+
+#### Escalation Exists - Reopen
+
+Evaluates whether the applicable escalation exists.
+
+| **Condition** | **Visible Processing Route** |
+|---|---|
+| True | Continue to Escalation Already Open? |
+| False | Continue to Format Escalation Not Found |
+
+#### Escalation Already Open?
+
+Evaluates whether the retrieved escalation satisfies the already-open condition.
+
+| **Condition** | **Visible Processing Route** |
+|---|---|
+| True | Continue to Format Escalation Already Open |
+| False | Continue to Escalation Resolved? |
+
+#### Escalation Resolved?
+
+Evaluates whether the escalation satisfies the resolved-case condition.
+
+| **Condition** | **Visible Processing Route** |
+|---|---|
+| True | Continue to Update Reopened Escalation |
+| False | No connected downstream node is visible |
+
+This conditional structure introduces an explicit architectural eligibility check before the reopening update operation.
+
+The precise status comparison expressions require inspection of the workflow configuration.
+
+---
+
+### Successful Reopening Processing
+
+#### Update Reopened Escalation
+
+Performs the Google Sheets update operation associated with an eligible reopening request.
+
+#### Format Reopen Response
+
+Prepares structured response information following the reopening update.
+
+#### Respond to Reopen Request
+
+Returns the applicable reopening response to the dashboard.
+
+```mermaid
+flowchart LR
+    A["Eligible Case"]
+    B["Update Case"]
+    C["Format Response"]
+    D["Return Response"]
+
+    A --> B
+    B --> C
+    C --> D
+```
+
+During previously conducted controlled functional testing, reopening a resolved escalation demonstrated the ability to return the case to an open state while retaining applicable historical resolution and assignment information.
+
+The reopening reason was recorded, and the previous resolved timestamp was cleared.
+
+These observations relate to the tested scenario rather than independently establishing the behavior of every possible reopening request.
+
+---
+
+### Already-Open Escalation Handling
+
+The reopening architecture contains a dedicated response branch for cases satisfying the already-open condition.
+
+#### Format Escalation Already Open
+
+Prepares response information associated with the already-open case condition.
+
+#### Respond to Webhook2
+
+Returns the applicable response through the webhook response mechanism.
+
+```mermaid
+flowchart LR
+    A["Already Open"]
+    B["Format Response"]
+    C["Return Response"]
+
+    A --> B
+    B --> C
+```
+
+This branch provides an explicit response mechanism without proceeding through the visible reopening update route.
+
+The exact response status code and message content require configuration inspection.
+
+---
+
+### Escalation Not Found Handling
+
+The reopening architecture also contains a dedicated response branch for cases that do not satisfy the escalation existence condition.
+
+#### Format Escalation Not Found
+
+Prepares response information associated with the missing escalation condition.
+
+#### Respond to Escalation Not Found
+
+Returns the applicable webhook response.
+
+```mermaid
+flowchart LR
+    A["Case Not Found"]
+    B["Format Response"]
+    C["Return Response"]
+
+    A --> B
+    B --> C
+```
+
+This branch introduces explicit handling for a missing escalation within the reopening process.
+
+Equivalent missing-record handling across every other dashboard action is not independently established by the visible workflow architecture.
+
+---
+
+### Exception Handling Architecture
+
+The Human Support Dashboard API contains visible exception response mechanisms for selected request and reopening conditions.
+
+| **Condition** | **Visible Handling Mechanism** |
+|---|---|
+| Invalid Dashboard Request | Return Validation Error |
+| Reopening Record Not Found | Format and return escalation not found response |
+| Escalation Already Open | Format and return already-open response |
+| Eligible Resolved Escalation | Continue through reopening update processing |
+| Resolved Condition False | No connected downstream response node is visible |
+| Google Sheets Operation Failure | Dedicated failure response routes are not established by the screenshots |
+| Unsupported Action | Exact fallback behavior requires configuration inspection |
+
+The visible exception architecture provides a foundation for structured API behavior.
+
+However, it does not independently establish comprehensive exception handling for every possible request or integration failure.
+
+---
+
+### Escalation Lifecycle Management
+
+The Human Support Dashboard API supports applicable operational actions associated with the escalation lifecycle.
+
+The wider project uses escalation states that include:
+
+- Open.
+- In Progress.
+- Resolved.
+
+Reopening provides a mechanism for returning an eligible resolved escalation to an open state when further investigation is required.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Open
+    Open --> InProgress: Begin review
+    Open --> Resolved: Resolve case
+    InProgress --> Resolved: Resolve case
+    Resolved --> Open: Reopen case
+
+    state "In Progress" as InProgress
+```
+
+The lifecycle diagram represents the documented project-level operational model.
+
+It should not be interpreted as proof that every possible state transition is enforced by the visible dashboard API nodes.
+
+Agent assignment is an ownership operation and does not necessarily constitute a separate escalation status.
+
+---
+
+### Human Support Operational Lifecycle
+
+The dashboard API supports a structured human support process following applicable AI escalation.
+
+```mermaid
+flowchart TD
+    A["AI Escalation"]
+    B["Case Created"]
+    C["Human Review"]
+    D["Assign Agent"]
+    E["Update Status"]
+    F["Investigate Issue"]
+    G["Record Resolution"]
+    H["Resolved Case"]
+    I{"Further Review?"}
+    J["Reopen Case"]
+    K["Remain Resolved"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I -->|Yes| J
+    I -->|No| K
+    J --> C
+```
+
+The diagram represents an illustrative operational lifecycle supported by the wider project.
+
+Human investigation and issue correction remain responsibilities of applicable support personnel and external operational processes.
+
+The API facilitates case management actions rather than independently performing every human investigation activity.
+
+---
+
+### CRM Integration Architecture
+
+The Human Support Dashboard API uses Google Sheets as the centralized operational data storage mechanism.
+
+The visible architecture contains dedicated Google Sheets read and update operations.
+
+These operations support the retrieval of escalation and customer information and the modification of applicable escalation records.
+
+```mermaid
+flowchart TD
+    A["Support Dashboard"]
+    B["Dashboard API"]
+    C["Read Operations"]
+    D["Update Operations"]
+    E[("Customers")]
+    F[("Escalations")]
+
+    A -->|Request| B
+    B -->|Response| A
+    B --> C
+    B --> D
+    C --> E
+    C --> F
+    D --> F
+```
+
+The diagram provides a simplified representation of the logical CRM integration.
+
+The exact spreadsheet identifiers, sheet configuration, matching columns, and field mappings require inspection of the sanitized workflow configuration.
+
+---
+
+### CRM Read and Update Responsibilities
+
+| **Dashboard Operation** | **Logical CRM Responsibility** |
+|---|---|
+| Retrieve All Escalations | Read escalation records |
+| Retrieve Customer Information | Read customer records |
+| Retrieve One Escalation | Read an applicable escalation record |
+| Assign Agent | Update assignment-related information |
+| Change Status | Update status-related information |
+| Resolve Escalation | Update resolution-related information |
+| Reopen Escalation | Update reopening-related information |
+
+The workflow demonstrates centralized operational record management through dedicated backend processing routes.
+
+It does not independently establish database transaction guarantees, concurrency controls, or relational integrity enforcement.
+
+---
+
+### Dashboard and CRM Synchronization
+
+The dashboard API provides the processing mechanisms through which applicable dashboard requests can retrieve or modify centralized CRM information.
+
+A typical case modification sequence involves:
+
+1. A human support user initiates an action.
+2. The dashboard submits the applicable request.
+3. The API receives and validates the request.
+4. The action router selects the relevant processing branch.
+5. The applicable escalation record is retrieved.
+6. The Google Sheets update operation is performed.
+7. The response formatting component prepares the result.
+8. The webhook response is returned to the dashboard.
+
+```mermaid
+sequenceDiagram
+    participant H as Support Agent
+    participant D as Dashboard
+    participant A as Dashboard API
+    participant C as Sheets CRM
+
+    H->>D: Initiate case action
+    D->>A: Submit request
+    A->>A: Validate and route
+    A->>C: Retrieve case
+    C-->>A: Return record
+    A->>C: Update case
+    C-->>A: Operation result
+    A->>A: Format response
+    A-->>D: Return response
+    D-->>H: Present result
+```
+
+This sequence illustrates a typical successful modification path.
+
+Retrieval requests do not require the same record update operation, and exceptional requests may follow different processing routes.
+
+---
+
+### Response Formatting Architecture
+
+The workflow contains dedicated response formatting components across its operational branches.
+
+| **Response Component** | **Associated Operation** |
+|---|---|
+| Format Escalations Response | Escalation list retrieval |
+| Format Single Escalation Response | Individual escalation retrieval |
+| Format Assignment Response | Agent assignment |
+| Format Status Update Response | Status modification |
+| Format Resolution Response | Case resolution |
+| Format Reopen Response | Case reopening |
+| Format Escalation Already Open | Already-open exception |
+| Format Escalation Not Found | Missing escalation exception |
+
+The response formatting components provide an architectural separation between CRM operations and dashboard response preparation.
+
+This separation supports maintainability and the potential standardization of API response structures.
+
+Exact response schemas and HTTP status codes are not established by the screenshots.
+
+---
+
+### Human-in-the-Loop Design Significance
+
+The Human Support Dashboard API represents a central human intervention component of the NovaMind Academy system.
+
+The wider architecture distinguishes between AI-assisted communication and human operational responsibility.
+
+AI processing supports customer message understanding, response preparation, and escalation classification.
+
+Human support personnel retain responsibility for applicable investigation, case ownership, operational decisions, and resolution activities.
+
+```mermaid
+flowchart TD
+    A["Customer Request"]
+    B["AI Understanding"]
+    C{"Human Help?"}
+    D["AI Response"]
+    E["Escalation Record"]
+    F["Dashboard API"]
+    G["Support Dashboard"]
+    H["Human Review"]
+    I["Case Action"]
+    J[("Sheets CRM")]
+
+    A --> B
+    B --> C
+    C -->|No| D
+    C -->|Yes| E
+    E --> J
+    J --> F
+    F --> G
+    G --> H
+    H --> I
+    I --> F
+    F --> J
+```
+
+The design demonstrates how AI automation can be combined with structured human oversight rather than treating automation as a replacement for every human support responsibility.
+
+---
+
+### Separation of System Responsibilities
+
+| **System Component** | **Primary Responsibility** |
+|---|---|
+| Central Customer Identification and CRM | Customer identification and conversation record management |
+| AI Understanding Engine | Message understanding and escalation classification |
+| Escalation Handler | Escalation record processing and applicable support notifications |
+| Response Delivery Router | Channel-specific communication processing |
+| Human Support Dashboard API | Human support dashboard backend operations |
+| Human Support Dashboard | Presentation and initiation of human case management actions |
+| Human Support Personnel | Investigation, decision-making and operational case resolution |
+
+The separation of responsibilities supports a modular customer support architecture.
+
+The dashboard API is not responsible for independently generating AI responses or delivering customer messages through every communication channel.
+
+---
+
+### Integration Architecture
+
+The following diagram illustrates the relationship between the Human Support Dashboard API and the wider customer support system.
+
+```mermaid
+flowchart TD
+    A["Website Chat"]
+    B["Email Intake"]
+    C["WhatsApp Intake"]
+    D["Central CRM"]
+    E["AI Engine"]
+    F["Escalation Handler"]
+    G["Response Router"]
+    H[("Sheets CRM")]
+    I["Gmail Alerts"]
+    J["Dashboard API"]
+    K["Support Dashboard"]
+    L["Support Team"]
+
+    A --> D
+    B --> D
+    C --> D
+    D --> E
+    E --> D
+    D --> G
+    E -->|If required| F
+    F --> H
+    F --> I
+    H --> J
+    J --> H
+    J --> K
+    K --> J
+    I --> L
+    K --> L
+    L --> K
+```
+
+The integration architecture demonstrates the dashboard API's role as a dedicated operational backend within a broader multi-channel customer support system.
+
+---
+
+### Visual Evidence
+
+Due to the width and number of processing branches within the Human Support Dashboard API workflow, visual evidence is presented through one complete architectural screenshot and four detailed component screenshots.
+
+This approach preserves visibility of the overall workflow while providing more readable evidence of individual processing components.
+
+---
+
+#### Figure 7A — Complete Human Support Dashboard API Architecture
+
+![Figure 7A - Complete Human Support Dashboard API Architecture](./07-human-support-dashboard-api.png)
+
+**Figure 7A:** Complete architectural view of the NovaMind Academy Human Support Dashboard API workflow.
+
+[View full-resolution screenshot](./07-human-support-dashboard-api.png)
+
+The screenshot demonstrates the overall workflow structure, including:
+
+- Centralized webhook request intake.
+- Code-based request validation.
+- Conditional request validity evaluation.
+- Explicit validation error response.
+- Rule-based dashboard action routing.
+- Escalation list retrieval.
+- Individual escalation retrieval.
+- Customer information retrieval.
+- Agent assignment processing.
+- Escalation status modification.
+- Escalation resolution processing.
+- Conditional escalation reopening.
+- Already-open case handling.
+- Missing escalation handling.
+- Google Sheets read and update operations.
+- Dedicated response formatting components.
+- Webhook response delivery mechanisms.
+
+The complete screenshot provides architectural evidence of the centralized backend processing structure supporting human support dashboard operations.
+
+---
+
+#### Figure 7B — Dashboard Request Validation and Action Routing
+
+![Figure 7B - Dashboard Request Validation and Action Routing](./07a-dashboard-request-validation-and-action-routing.png)
+
+**Figure 7B:** Detailed architectural view of dashboard request intake, request validation, conditional evaluation, and rule-based action routing.
+
+[View full-resolution screenshot](./07a-dashboard-request-validation-and-action-routing.png)
+
+The screenshot highlights the following components:
+
+| **Component** | **Architectural Significance** |
+|---|---|
+| Receive Dashboard Request | Centralized webhook request intake |
+| Validate Dashboard Request | Code-based request validation |
+| Dashboard Request Valid | Conditional request evaluation |
+| Route Dashboard Action | Rule-based operational routing |
+| Return Validation Error | Explicit invalid request response |
+
+This screenshot demonstrates the architectural controls applied before dashboard requests proceed through applicable operational processing branches.
+
+The detailed image intentionally focuses on the request intake and routing components rather than displaying every downstream branch.
+
+---
+
+#### Figure 7C — Escalation Retrieval and Response Processing
+
+![Figure 7C - Escalation Retrieval and Response Processing](./07b-escalation-retrieval-and-response-processing.png)
+
+**Figure 7C:** Detailed architectural view of escalation list retrieval, individual escalation retrieval, associated customer retrieval, response formatting, and webhook response delivery.
+
+[View full-resolution screenshot](./07b-escalation-retrieval-and-response-processing.png)
+
+The screenshot demonstrates:
+
+- Retrieval of escalation records.
+- Retrieval of customer records.
+- Formatting of escalation list responses.
+- Escalation list webhook response delivery.
+- Retrieval of an individual escalation.
+- Retrieval of associated customer information.
+- Formatting of individual escalation responses.
+- Individual escalation webhook response delivery.
+
+| **Processing Branch** | **Architectural Contribution** |
+|---|---|
+| Retrieve All Escalations | Supports escalation list presentation |
+| Retrieve Individual Escalation | Supports individual case inspection |
+| Customer Retrieval | Supports associated customer context |
+| Response Formatting | Prepares applicable dashboard response information |
+| Webhook Response | Returns the prepared response |
+
+The screenshot provides detailed evidence of the data retrieval architecture supporting human support dashboard visibility.
+
+---
+
+#### Figure 7D — Assignment, Status and Resolution Processing
+
+![Figure 7D - Assignment Status and Resolution Processing](./07c-assignment-status-and-resolution-processing.png)
+
+**Figure 7D:** Detailed architectural view of human agent assignment, escalation status modification, and escalation resolution processing.
+
+[View full-resolution screenshot](./07c-assignment-status-and-resolution-processing.png)
+
+The screenshot demonstrates three dedicated case modification branches.
+
+| **Processing Branch** | **Visible Processing Structure** |
+|---|---|
+| Agent Assignment | Record retrieval, record update, response formatting and response delivery |
+| Status Update | Escalation retrieval, status update, response formatting and response delivery |
+| Case Resolution | Escalation retrieval, resolution update, response formatting and response delivery |
+
+The visible components establish the presence of:
+
+- Google Sheets record retrieval operations.
+- Google Sheets record update operations.
+- Dedicated assignment response formatting.
+- Dedicated status update response formatting.
+- Dedicated resolution response formatting.
+- Operation-specific webhook response components.
+
+This screenshot provides architectural evidence of the backend mechanisms supporting human ownership and case lifecycle management.
+
+Exact record matching conditions and field mappings are not independently established by the image.
+
+---
+
+#### Figure 7E — Escalation Reopening and Exception Handling
+
+![Figure 7E - Escalation Reopening and Exception Handling](./07d-escalation-reopening-and-exception-handling.png)
+
+**Figure 7E:** Detailed architectural view of conditional escalation reopening, existing case evaluation, already-open case handling, resolved-case evaluation, CRM update processing, and missing escalation handling.
+
+[View full-resolution screenshot](./07d-escalation-reopening-and-exception-handling.png)
+
+The screenshot demonstrates:
+
+- Retrieval of an escalation for reopening.
+- Escalation existence evaluation.
+- Already-open case evaluation.
+- Already-open response formatting.
+- Already-open webhook response delivery.
+- Resolved-case evaluation.
+- Reopened escalation record updating.
+- Reopening response formatting.
+- Reopening webhook response delivery.
+- Missing escalation response formatting.
+- Missing escalation webhook response delivery.
+
+| **Component** | **Architectural Significance** |
+|---|---|
+| Get Escalation for Reopening | Retrieves the applicable escalation |
+| Escalation Exists - Reopen | Evaluates record existence |
+| Escalation Already Open? | Evaluates the already-open condition |
+| Escalation Resolved? | Evaluates reopening eligibility |
+| Update Reopened Escalation | Performs the applicable CRM update |
+| Format Reopen Response | Prepares the reopening response |
+| Respond to Reopen Request | Returns the reopening response |
+| Format Escalation Already Open | Prepares the already-open response |
+| Respond to Webhook2 | Returns the already-open response |
+| Format Escalation Not Found | Prepares the missing-record response |
+| Respond to Escalation Not Found | Returns the missing-record response |
+
+The visible false output of the Escalation Resolved? node does not contain a connected downstream response component.
+
+This represents an observable architectural limitation and a potential future enhancement opportunity.
+
+---
+
+### Visual Evidence Summary
+
+| **Figure** | **Evidence Category** | **Filename** |
+|---|---|---|
+| Figure 7A | Complete Workflow Architecture | `07-human-support-dashboard-api.png` |
+| Figure 7B | Request Validation and Action Routing | `07a-dashboard-request-validation-and-action-routing.png` |
+| Figure 7C | Escalation Retrieval and Response Processing | `07b-escalation-retrieval-and-response-processing.png` |
+| Figure 7D | Assignment, Status and Resolution Processing | `07c-assignment-status-and-resolution-processing.png` |
+| Figure 7E | Escalation Reopening and Exception Handling | `07d-escalation-reopening-and-exception-handling.png` |
+
+---
+
+### Controlled Functional Validation
+
+The Human Support Dashboard API was exercised during controlled functional testing of the wider NovaMind Academy customer support prototype.
+
+A representative synthetic customer scenario involved an urgent course access issue requiring human support intervention.
+
+The scenario demonstrated the progression from customer communication and AI escalation to human dashboard case management.
+
+| **Tested Operation** | **Observed Outcome in the Controlled Scenario** |
+|---|---|
+| Customer Support Request | Customer issue submitted through website chat |
+| AI Escalation | Issue identified for human support intervention |
+| Escalation Record | Applicable escalation information recorded in the CRM |
+| Support Notification | Gmail escalation notification generated |
+| Dashboard Visibility | Applicable escalation available for human review |
+| Agent Assignment | Case assigned to a human support agent |
+| Status Update | Case moved to an in-progress state |
+| Resolution | Resolution information recorded |
+| Reopening | Resolved case returned to an open state |
+| CRM Synchronization | Applicable dashboard changes reflected in the CRM |
+
+The controlled scenario provides functional evidence of the tested operational lifecycle.
+
+The workflow architecture screenshots presented in this directory provide separate structural evidence.
+
+Additional dashboard interface screenshots and execution evidence are addressed within the wider visual evidence collection and testing documentation.
+
+---
+
+### Representative End-to-End Scenario
+
+```mermaid
+sequenceDiagram
+    participant U as Customer
+    participant W as Website Chat
+    participant A as AI System
+    participant E as Escalation Handler
+    participant C as Sheets CRM
+    participant D as Dashboard
+    participant B as Dashboard API
+    participant H as Support Agent
+
+    U->>W: Submit access issue
+    W->>A: Process request
+    A->>E: Request escalation
+    E->>C: Record escalation
+    E-->>H: Support notification
+    H->>D: Review case
+    D->>B: Retrieve case
+    B->>C: Read record
+    C-->>B: Case information
+    B-->>D: Return case
+    H->>D: Assign agent
+    D->>B: Assignment request
+    B->>C: Update assignment
+    B-->>D: Return response
+    H->>D: Update status
+    D->>B: Status request
+    B->>C: Update status
+    B-->>D: Return response
+    H->>D: Record resolution
+    D->>B: Resolution request
+    B->>C: Update resolution
+    B-->>D: Return response
+    H->>D: Reopen case
+    D->>B: Reopen request
+    B->>C: Update eligible case
+    B-->>D: Return response
+```
+
+This sequence is a simplified retrospective representation of the controlled operational scenario.
+
+It does not reproduce an exact execution trace, complete request payloads, or production API logs.
+
+---
+
+### Architectural Design Considerations
+
+#### Centralized Dashboard Backend
+
+The workflow consolidates applicable dashboard backend responsibilities into a dedicated processing component.
+
+This provides a common interface for multiple human support operations.
+
+#### Modular Action Processing
+
+Retrieval, assignment, status modification, resolution, and reopening are organized into distinct processing branches.
+
+This supports more focused troubleshooting and future maintenance.
+
+#### Conditional Request Processing
+
+Request validation and conditional evaluation provide architectural controls before applicable operational actions proceed.
+
+#### Separation of Read and Update Operations
+
+Dedicated retrieval and modification branches distinguish information access from case record changes.
+
+#### Structured Human Intervention
+
+The workflow provides operational mechanisms through which human support personnel can manage applicable escalated cases.
+
+#### Centralized Operational Records
+
+Google Sheets integration provides a shared storage mechanism for applicable customer and escalation information.
+
+#### Dedicated Response Preparation
+
+Operation-specific response formatting components separate data operations from dashboard response delivery.
+
+#### Explicit Reopening Conditions
+
+The reopening branch introduces additional conditional evaluation before an eligible resolved case proceeds through record modification.
+
+#### Maintainability
+
+Separating dashboard backend operations from AI understanding and communication delivery supports a more modular system architecture.
+
+---
+
+### Business and Operational Value
+
+The Human Support Dashboard API demonstrates how human support operations can be integrated into an AI-assisted customer support system.
+
+| **Business Requirement** | **Architectural Contribution** |
+|---|---|
+| Human Oversight | Dedicated backend for human intervention |
+| Case Visibility | Escalation list and individual case retrieval |
+| Customer Context | Associated customer information retrieval |
+| Operational Ownership | Agent assignment and reassignment mechanisms |
+| Case Progress Tracking | Escalation status modification |
+| Resolution Management | Dedicated resolution processing |
+| Continued Investigation | Conditional case reopening |
+| CRM Consistency | Centralized record retrieval and modification |
+| Operational Traceability | Structured case management operations |
+| Exception Visibility | Selected explicit exception responses |
+| Maintainability | Modular action-specific processing branches |
+| Responsible AI Adoption | Separation of AI assistance and human operational decisions |
+
+These contributions illustrate the intended operational value of the implemented architecture.
+
+No quantified improvements in support productivity, resolution time, customer satisfaction, operating cost, or escalation handling efficiency are claimed without supporting measurement.
+
+---
+
+### Security and Privacy Considerations
+
+The published workflow screenshots have been reviewed for visible sensitive configuration information.
+
+The visual evidence focuses on architectural structure rather than private implementation configuration.
+
+Security and privacy considerations include:
+
+- Protecting private webhook endpoint information.
+- Protecting internal server addresses.
+- Protecting API credentials and authentication tokens.
+- Protecting Google Sheets access credentials.
+- Protecting internal workflow identifiers.
+- Avoiding publication of private request payloads.
+- Avoiding publication of live customer information.
+- Restricting access to customer and escalation records.
+- Applying appropriate dashboard authentication controls.
+- Applying appropriate backend authorization controls.
+- Restricting case modification operations to authorized personnel.
+- Validating incoming request information.
+- Applying appropriate data retention policies.
+- Protecting resolution notes and customer support records.
+- Maintaining appropriate operational audit records.
+- Using sanitized workflow exports for portfolio publication.
+
+The visible request validation component does not independently establish comprehensive authentication or authorization.
+
+Production deployment would require additional review of access controls, credential management, data protection, and operational security requirements.
+
+---
+
+### Implementation Limitations
+
+The Human Support Dashboard API represents an implemented component of a controlled customer support automation prototype.
+
+The following limitations are relevant when interpreting its architectural evidence.
+
+| **Limitation** | **Interpretation** |
+|---|---|
+| Request Validation | Exact validation expressions require configuration inspection |
+| Authentication | Comprehensive authentication controls are not established by screenshots |
+| Authorization | Role-based access enforcement is not independently established |
+| API Action Identifiers | Exact supported request action values require configuration inspection |
+| Response Schemas | Complete response structures are not established by screenshots |
+| HTTP Status Codes | Exact response status codes require configuration inspection |
+| CRM Record Matching | Exact record matching expressions require configuration inspection |
+| CRM Field Mapping | Complete update field mappings are not established by screenshots |
+| Status Transitions | Enforcement of every permitted transition is not independently established |
+| Reopening False Branch | No connected downstream response node is visible after the false resolved-case condition |
+| Missing Records | Equivalent missing-record handling across all actions is not established |
+| Integration Failures | Comprehensive Google Sheets failure handling is not established |
+| Concurrent Updates | Simultaneous record modification safeguards are not independently established |
+| Assignment Permissions | Agent assignment authorization policies require additional review |
+| Audit History | Comprehensive immutable case history is not independently established |
+| Production Performance | High-volume throughput and latency are not independently established |
+| Scalability | Production-scale storage and processing capacity require additional evaluation |
+| Human Resolution | Case status changes do not independently prove successful correction of every underlying issue |
+
+These limitations distinguish demonstrated architectural capabilities from features requiring additional configuration inspection, execution testing, or production validation.
+
+---
+
+### Future Enhancement Opportunities
+
+Potential future improvements include:
+
+- Adding an explicit response for the false output of the resolved-case condition.
+- Standardizing API response structures.
+- Standardizing HTTP response status codes.
+- Introducing comprehensive unsupported-action handling.
+- Expanding missing-record handling across applicable operations.
+- Adding structured Google Sheets failure responses.
+- Strengthening request schema validation.
+- Introducing comprehensive backend authentication.
+- Implementing role-based authorization.
+- Introducing agent permission management.
+- Strengthening escalation status transition enforcement.
+- Adding structured case activity history.
+- Introducing immutable audit records where required.
+- Supporting concurrent update safeguards.
+- Introducing idempotent case modification controls.
+- Implementing configurable API rate limiting.
+- Adding centralized API monitoring.
+- Introducing structured operational error classification.
+- Supporting controlled integration retry mechanisms.
+- Expanding dashboard operational analytics.
+- Introducing pagination for large escalation collections.
+- Supporting advanced escalation filtering.
+- Introducing configurable assignment policies.
+- Supporting agent workload visibility.
+- Migrating operational records to a more scalable database architecture where required.
+
+These items represent potential future enhancements rather than claims of currently implemented functionality.
+
+---
+
+### Evidence Scope and Validation Boundaries
+
+The published screenshots establish visible evidence of the implemented Human Support Dashboard API architecture.
+
+They demonstrate the presence of request intake, validation, conditional evaluation, action routing, Google Sheets operations, response formatting, and applicable webhook response mechanisms.
+
+The screenshots do not independently establish:
+
+- Successful execution of every visible processing branch.
+- Complete correctness of every internal expression.
+- Complete correctness of every CRM field mapping.
+- Comprehensive API request validation.
+- Comprehensive authentication and authorization.
+- Correct handling of every unsupported action.
+- Correct handling of every missing record condition.
+- Successful recovery from every integration failure.
+- Complete prevention of conflicting record updates.
+- Comprehensive enforcement of escalation lifecycle transitions.
+- Production-scale reliability.
+- Comprehensive security compliance.
+- Successful resolution of every customer support issue.
+
+Controlled functional testing provides additional evidence for the specific scenarios exercised during project development.
+
+Architectural evidence, functional testing evidence, and production readiness assessments remain distinct forms of validation.
+
+---
+
+### Workflow Summary
+
+The Human Support Dashboard API demonstrates a centralized backend architecture supporting structured human intervention within the NovaMind Academy AI-Powered Multi-Channel Customer Support and Human Escalation System.
+
+The workflow incorporates webhook request intake, code-based validation, conditional request evaluation, rule-based action routing, escalation retrieval, customer information retrieval, agent assignment, status modification, case resolution, conditional reopening, Google Sheets integration, response formatting, and applicable exception responses.
+
+Its architecture demonstrates the separation of human case management responsibilities from AI understanding and customer communication delivery.
+
+The implemented workflow provides a foundation for structured operational ownership, escalation visibility, case lifecycle management, and centralized CRM coordination.
+
+Together with the other six documented workflows, the Human Support Dashboard API completes the workflow architecture visual evidence collection for the NovaMind Academy customer support automation prototype.
+
+---
+
+## Workflow Architecture Collection Summary
+
+The workflow architecture collection documents seven interconnected n8n workflows supporting the NovaMind Academy customer support automation system.
+
+The published collection contains twenty workflow screenshots, comprising complete workflow views and detailed architectural component views.
+
+| **Evidence ID** | **Workflow** | **Screenshot Count** |
+|---|---|---:|
+| WF-01 | Email Intake | 1 |
+| WF-02 | WhatsApp Intake | 1 |
+| WF-03 | Central Customer Identification and CRM | 3 |
+| WF-04 | AI Understanding Engine | 3 |
+| WF-05 | Escalation Handler | 3 |
+| WF-06 | Response Delivery Router | 4 |
+| WF-07 | Human Support Dashboard API | 5 |
+| **Total** | **Seven Workflows** | **20** |
+
+---
+
+### Complete System Architecture
+
+```mermaid
+flowchart TD
+    A["Website Chat"]
+    B["Email Intake"]
+    C["WhatsApp Intake"]
+    D["Central CRM"]
+    E["AI Engine"]
+    F["Escalation Handler"]
+    G["Response Router"]
+    H[("Sheets CRM")]
+    I["Dashboard API"]
+    J["Support Dashboard"]
+    K["Support Team"]
+    L["Customer Response"]
+    M["Gmail Alerts"]
+
+    A --> D
+    B --> D
+    C --> D
+    D --> H
+    H --> D
+    D --> E
+    E --> D
+    E -->|If required| F
+    F --> H
+    F --> M
+    D --> G
+    G --> H
+    G --> L
+    H --> I
+    I --> H
+    I --> J
+    J --> I
+    M --> K
+    J --> K
+    K --> J
+```
+
+The diagram provides a simplified representation of the relationships between the seven documented workflows and their associated system interfaces.
+
+Website chat is connected to the centralized customer identification and CRM processing architecture rather than being represented as an additional independently documented n8n workflow.
+
+---
+
+### Collection-Level Architectural Contributions
+
+| **Architectural Capability** | **Supporting Workflow Components** |
+|---|---|
+| Multi-Channel Message Intake | Email Intake, WhatsApp Intake and website chat integration |
+| Customer Identification | Central Customer Identification and CRM |
+| Conversation Management | Central Customer Identification and CRM |
+| AI-Assisted Understanding | AI Understanding Engine |
+| Knowledge-Based Response Preparation | AI Understanding Engine |
+| Human Escalation Classification | AI Understanding Engine |
+| Escalation Record Processing | Escalation Handler |
+| Human Support Notification | Escalation Handler and applicable Response Delivery Router branches |
+| Channel-Specific Communication | Response Delivery Router |
+| Communication Exception Handling | Response Delivery Router |
+| Human Case Management | Human Support Dashboard API |
+| Operational Record Management | Applicable Google Sheets integrations |
+| Human-in-the-Loop Support | Escalation Handler and Human Support Dashboard API |
+
+---
+
+### Collection-Level Evidence Boundaries
+
+The workflow architecture collection provides visual evidence of the implemented system structure.
+
+It documents the presence of interconnected workflow components, conditional processing mechanisms, integration nodes, record management operations, and applicable response mechanisms.
+
+The collection does not independently establish comprehensive production readiness, security compliance, execution reliability, or measured business performance.
+
+Functional validation, implementation configuration, CRM structure, and escalation lifecycle considerations are documented separately within the associated project documentation.
+
+---
+
+### Collection Conclusion
+
+The seven documented workflows collectively demonstrate the implementation of a modular AI-assisted customer support automation prototype.
+
+The architecture combines multi-channel communication, centralized customer information management, AI-assisted message understanding, escalation processing, communication delivery, and structured human support operations.
+
+The visual evidence collection provides a technical foundation for understanding how these components interact while preserving clear distinctions between implemented architecture, controlled functional validation, and future production enhancement opportunities.
+
+---
+
 ### Related Project Documentation
 
 | Documentation | Description |
