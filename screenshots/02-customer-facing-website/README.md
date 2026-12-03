@@ -902,11 +902,12 @@ Their presence does not independently establish active mailbox ownership, social
 
 | Evidence ID | Figure | Screenshot File | Evidence Focus |
 |---|---|---|---|
-| WEB-01 | Figure 2A | `01-homepage-and-hero-section.webp` | Homepage and support accessibility |
-| WEB-02 | Figure 2B | `02-course-catalogue-and-pricing.webp` | Course information and pricing |
-| WEB-03 | Figure 2C | `03-academy-value-and-learning-journey.webp` | Business value and learning journey |
-| WEB-04 | Figure 2D | `04-frequently-asked-questions.webp` | Self-service information |
-| WEB-05 | Figure 2E | `05-contact-support-and-footer.webp` | Contact and support accessibility |
+| WEB-01 | Figure 2A | `01-homepage-and-hero-section.png` | Homepage and support accessibility |
+| WEB-02 | Figure 2B | `02-course-catalogue-and-pricing.png` | Course information and pricing |
+| WEB-03 | Figure 2C | `03-academy-value-and-learning-journey.png` | Business value and learning journey |
+| WEB-04 | Figure 2D | `04-frequently-asked-questions.png` | Self-service information |
+| WEB-05 | Figure 2E | `05-contact-support-and-footer.png` | Contact and support accessibility |
+
 
 ### Evidence Summary
 
