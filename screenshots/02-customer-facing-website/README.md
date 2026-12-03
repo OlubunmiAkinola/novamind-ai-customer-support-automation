@@ -704,11 +704,11 @@ The screenshots are organized according to their customer experience and operati
 
 ### Figure 2A — Homepage and Hero Section
 
-![NovaMind Academy Homepage and Hero Section](01-homepage-and-hero-section.webp)
+![NovaMind Academy Homepage and Hero Section](01-homepage-and-hero-section.png)
 
 *Figure 2A: Customer-facing homepage introducing NovaMind Academy, its educational proposition, featured learning areas, and customer support entry points.*
 
-[View full-resolution screenshot](01-homepage-and-hero-section.webp)
+[View full-resolution screenshot](01-homepage-and-hero-section.png)
 
 #### Visible Components
 
@@ -744,11 +744,11 @@ They are not verified business performance metrics, measured customer outcomes, 
 
 ### Figure 2B — Course Catalogue and Pricing
 
-![NovaMind Academy Course Catalogue and Pricing](02-course-catalogue-and-pricing.webp)
+![NovaMind Academy Course Catalogue and Pricing](02-course-catalogue-and-pricing.png)
 
 *Figure 2B: Customer-facing course catalogue presenting six educational offerings, programme descriptions, pricing, and duration or membership information.*
 
-[View full-resolution screenshot](02-course-catalogue-and-pricing.webp)
+[View full-resolution screenshot](02-course-catalogue-and-pricing.png)
 
 #### Visible Components
 
@@ -783,11 +783,11 @@ The screenshot does not independently establish payment processing, enrollment f
 
 ### Figure 2C — Academy Value and Learning Journey
 
-![NovaMind Academy Value and Learning Journey](03-academy-value-and-learning-journey.webp)
+![NovaMind Academy Value and Learning Journey](03-academy-value-and-learning-journey.png)
 
 *Figure 2C: Customer-facing presentation of the academy's proposed learning benefits and four-stage learning journey.*
 
-[View full-resolution screenshot](03-academy-value-and-learning-journey.webp)
+[View full-resolution screenshot](03-academy-value-and-learning-journey.png)
 
 #### Visible Components
 
@@ -825,11 +825,11 @@ The screenshot does not independently establish that the complete educational jo
 
 ### Figure 2D — Frequently Asked Questions
 
-![NovaMind Academy Frequently Asked Questions](04-frequently-asked-questions.webp)
+![NovaMind Academy Frequently Asked Questions](04-frequently-asked-questions.png)
 
 *Figure 2D: Website self-service information section presenting common customer questions through an accordion-style interface.*
 
-[View full-resolution screenshot](04-frequently-asked-questions.webp)
+[View full-resolution screenshot](04-frequently-asked-questions.png)
 
 #### Visible Components
 
@@ -863,11 +863,11 @@ No reduction in support volume or customer waiting time has been independently m
 
 ### Figure 2E — Contact, Support and Footer
 
-![NovaMind Academy Contact Support and Footer](05-contact-support-and-footer.webp)
+![NovaMind Academy Contact Support and Footer](05-contact-support-and-footer.png)
 
 *Figure 2E: Customer-facing support call to action, displayed email contact option, secondary navigation, and website footer.*
 
-[View full-resolution screenshot](05-contact-support-and-footer.webp)
+[View full-resolution screenshot](05-contact-support-and-footer.png)
 
 #### Visible Components
 
