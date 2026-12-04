@@ -164,7 +164,26 @@ The evidence registers in this document describe the planned screenshot collecti
 An evidence item should only be considered published when its reviewed image has been uploaded to the corresponding repository directory.
 
 ---
+### 4.5 Visual Evidence Publication Summary
 
+| Category | Published Screenshots | Supporting README | Publication Status |
+|---|---:|---|---|
+| Workflow Architecture | 20 | Available | Published |
+| Customer-Facing Website | 5 | Available | Published |
+| Website Chat | 8 | Available | Published |
+| Email Support | — | Pending | Pending |
+| WhatsApp Support | — | Pending | Pending |
+| CRM and Customer Context | — | Pending | Pending |
+| AI and Escalation | — | Pending | Pending |
+| Human Support Dashboard | — | Pending | Pending |
+| End-to-End Validation | — | Pending | Pending |
+| **Total Published** | **33** | **3 dedicated READMEs** | **3 of 9 categories** |
+
+The published visual evidence currently includes all seven principal n8n workflows, the customer-facing website, and representative website chat interactions.
+
+Additional evidence collections will be incorporated progressively following technical review, screenshot sanitization, documentation, and publication.
+
+The publication summary reflects repository documentation progress rather than the overall implementation or functional validation status of the NovaMind Academy prototype.
 ## 5. Workflow Architecture
 
 ### 5.1 Purpose
@@ -203,17 +222,32 @@ Website chat is integrated with the centralized customer processing architecture
 
 It is not represented as an additional standalone exported intake workflow.
 
-### 5.3 Planned Workflow Evidence Register
+### 5.3 Workflow Evidence Register
 
-| Evidence ID | Workflow | Proposed Filename |
-|---|---|---|
-| WF-01 | Email Intake | `01-email-intake-workflow.png` |
-| WF-02 | WhatsApp Intake | `02-whatsapp-intake-workflow.png` |
-| WF-03 | Central Customer Identification and CRM | `03-central-customer-identification-crm.png` |
-| WF-04 | AI Understanding Engine | `04-ai-understanding-engine.png` |
-| WF-05 | Escalation Handler | `05-escalation-handler.png` |
-| WF-06 | Response Delivery Router | `06-response-delivery-router.png` |
-| WF-07 | Human Support Dashboard API | `07-human-support-dashboard-api.png` |
+All seven principal n8n workflows are represented in the published Workflow Architecture visual evidence collection.
+
+The collection contains 20 screenshots, including complete workflow canvases and supplementary views illustrating important implementation details.
+
+| Evidence ID | Workflow | Primary Screenshot | Screenshot Count | Publication Status |
+|---|---|---|---:|---|
+| WF-01 | Email Intake | [View Screenshot](./01-workflow-architecture/01-email-intake-workflow.png) | 1 | Published |
+| WF-02 | WhatsApp Intake | [View Screenshot](./01-workflow-architecture/02-whatsapp-intake-workflow.png) | 1 | Published |
+| WF-03 | Central Customer Identification and CRM | [View Screenshot](./01-workflow-architecture/03-central-customer-identification-crm.png) | 3 | Published |
+| WF-04 | AI Understanding Engine | [View Screenshot](./01-workflow-architecture/04-ai-understanding-engine.png) | 3 | Published |
+| WF-05 | Escalation Handler | [View Screenshot](./01-workflow-architecture/05-escalation-handler.png) | 3 | Published |
+| WF-06 | Response Delivery Router | [View Screenshot](./01-workflow-architecture/06-response-delivery-router.png) | 4 | Published |
+| WF-07 | Human Support Dashboard API | [View Screenshot](./01-workflow-architecture/07-human-support-dashboard-api.png) | 5 | Published |
+| **Total** | **Seven workflows** | | **20** | **Published** |
+
+#### Detailed Workflow Evidence
+
+The dedicated Workflow Architecture documentation provides additional screenshots, architectural explanations, workflow responsibilities, integration diagrams, operational significance, and evidence interpretation guidance.
+
+[View Complete Workflow Architecture Visual Evidence](./01-workflow-architecture/README.md)
+
+The published workflow screenshots illustrate the implemented architecture and selected internal processing components.
+
+They should not be interpreted as independently establishing successful execution of every possible workflow branch.
 
 ### 5.4 Validation Focus
 
@@ -265,15 +299,78 @@ flowchart LR
     D --> G[AI-Assisted Support]
 ```
 
-### 6.3 Website Chat Evidence
+### 6.3 Website and Website Chat Evidence
 
-Website chat screenshots are intended to illustrate:
+The customer-facing website and website chat are documented as separate but interconnected visual evidence collections.
 
-- The NovaMind Academy customer-facing website.
-- The live chat interface.
-- Customer message submission.
-- Applicable customer-facing responses.
-- Human escalation acknowledgments.
+#### 6.3.1 Customer-Facing Website
+
+The published Customer-Facing Website evidence collection contains five screenshots.
+
+| Evidence Reference | Visual Evidence |
+|---|---|
+| WEB-01 | [Homepage and Hero Section](./02-customer-facing-website/01-homepage-and-hero-section.png) |
+| WEB-02 | [Course Catalogue and Pricing](./02-customer-facing-website/02-course-catalogue-and-pricing.png) |
+| WEB-03 | [Academy Value and Learning Journey](./02-customer-facing-website/03-academy-value-and-learning-journey.png) |
+| WEB-04 | [Frequently Asked Questions](./02-customer-facing-website/04-frequently-asked-questions.png) |
+| WEB-05 | [Contact Support and Footer](./02-customer-facing-website/05-contact-support-and-footer.png) |
+
+The collection illustrates the customer-facing environment through which prospective and existing customers can explore academy information, available courses, pricing, frequently asked questions, and customer support entry points.
+
+**Publication Status:** Published.
+
+[View Customer-Facing Website Visual Evidence](./02-customer-facing-website/README.md)
+
+#### 6.3.2 Website Chat and AI-Assisted Customer Support
+
+The published Website Chat evidence collection contains eight screenshots.
+
+| Evidence Reference | Visual Evidence |
+|---|---|
+| CHAT-01 | [Customer Identification Form](./03-website-chat/01-customer-identification-form.png) |
+| CHAT-02 | [Chat Welcome and Quick Actions](./03-website-chat/02-chat-welcome-and-quick-actions.png) |
+| CHAT-03 | [Human Support Escalation Request](./03-website-chat/03-human-support-escalation-request.png) |
+| CHAT-04 | [Existing Escalation Acknowledgment](./03-website-chat/04-existing-escalation-acknowledgment.png) |
+| CHAT-05 | [Course Catalogue Inquiry](./03-website-chat/05-course-catalogue-inquiry.png) |
+| CHAT-06 | [Contextual Course Follow-Up](./03-website-chat/06-contextual-course-follow-up.png) |
+| CHAT-07 | [Independent Course Inquiry](./03-website-chat/07-independent-course-inquiry.png) |
+| CHAT-08 | [Returning Customer Escalation Follow-Up](./03-website-chat/08-returning-customer-escalation-follow-up.png) |
+
+The collection illustrates representative customer identification, AI-assisted communication, knowledge-informed responses, contextual follow-up interactions, human escalation acknowledgments, and returning customer support scenarios.
+
+**Publication Status:** Published.
+
+[View Website Chat and AI-Assisted Customer Support Evidence](./03-website-chat/README.md)
+
+#### 6.3.3 Relationship Between Website and Website Chat
+
+```mermaid
+flowchart TD
+    A["Customer"]
+    B["Academy Website"]
+    C["Website Chat"]
+    D["Central CRM"]
+    E["AI Engine"]
+    F{"Human Help?"}
+    G["AI Response"]
+    H["Escalation"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F -->|No| G
+    F -->|Yes| H
+```
+
+The website provides the customer-facing information and support entry points.
+
+Website chat connects customer interactions to centralized customer processing, AI-assisted understanding, and applicable human escalation functionality.
+
+The diagram illustrates logical system relationships rather than every internal processing step.
+
+Customer-facing screenshots demonstrate observable interactions. Correlated workflow execution and CRM evidence provide additional support for evaluating underlying system behavior.
 
 ### 6.4 Email Evidence
 
@@ -365,15 +462,25 @@ The relationships represent the logical data architecture.
 
 Google Sheets does not independently enforce relational database constraints.
 
-### 7.4 Planned CRM Evidence Register
+### 7.4 CRM Evidence Register
 
-| Evidence ID | Evidence Description | Proposed Filename |
-|---|---|---|
-| CRM-01 | Customers worksheet | `01-customers-worksheet.png` |
-| CRM-02 | Conversations worksheet | `02-conversations-worksheet.png` |
-| CRM-03 | Escalations worksheet | `03-escalations-worksheet.png` |
-| CRM-04 | Knowledge Base worksheet | `04-knowledge-base-worksheet.png` |
-| CRM-05 | Cross-channel customer continuity | `05-cross-channel-customer-continuity.png` |
+The dedicated CRM and Customer Context visual evidence collection is planned to document the centralized operational records supporting customer identification, conversation management, knowledge-informed responses, and escalation processing.
+
+| Evidence ID | Evidence Description | Proposed Filename | Publication Status |
+|---|---|---|---|
+| CRM-01 | Customers worksheet | `01-customers-worksheet.png` | Pending |
+| CRM-02 | Conversations worksheet | `02-conversations-worksheet.png` | Pending |
+| CRM-03 | Escalations worksheet | `03-escalations-worksheet.png` | Pending |
+| CRM-04 | Knowledge Base worksheet | `04-knowledge-base-worksheet.png` | Pending |
+| CRM-05 | Cross-channel customer continuity | `05-cross-channel-customer-continuity.png` | Pending |
+
+**Planned Evidence Directory:** `06-crm-and-customer-context/`
+
+The proposed filenames and evidence grouping may be refined during screenshot selection, technical review, and sanitization.
+
+Publication status relates to the dedicated visual evidence collection and does not independently indicate implementation or functional testing status.
+
+The register will be updated following publication of the reviewed CRM evidence.
 
 ### 7.5 Validation Focus
 
@@ -402,41 +509,56 @@ This evidence category illustrates the relationship between AI-assisted customer
 
 ```mermaid
 flowchart TD
+    A["Customer Message"]
+    B["Central CRM"]
+    C["Customer Context"]
+    D["Knowledge Base"]
+    E["AI Engine"]
+    F["Validated Output"]
+    G{"Human Help?"}
+    H["AI Response"]
+    I["Escalation"]
+    J["Case Records"]
+    K["Gmail Alerts"]
 
-    A[Current Customer Message]
-    B[Customer Profile]
-    C[Conversation History]
-    D[Knowledge Information]
-
-    A --> E[Context Preparation]
-    B --> E
+    A --> B
+    B --> C
     C --> E
     D --> E
-
-    E --> F[AI Understanding Engine]
-
-    F --> G[Structured Understanding]
-
-    G --> H[Intent]
-    G --> I[Urgency]
-    G --> J[Sentiment]
-    G --> K[Suggested Response]
-    G --> L[Human Intervention Requirement]
-
-    L --> M{Human Support Required?}
-
-    M -->|Yes| N[Applicable Escalation Processing]
-    M -->|No| O[Eligible Automated Support]
+    E --> F
+    F --> G
+    G -->|No| H
+    G -->|Yes| I
+    I --> J
+    I --> K
 ```
 
-### 8.3 Planned AI and Escalation Evidence Register
+The diagram illustrates the logical relationship between customer context, knowledge information, AI-assisted understanding, structured output validation, and applicable escalation processing.
 
-| Evidence ID | Evidence Description | Proposed Filename |
-|---|---|---|
-| AI-01 | AI understanding and structured output | `01-ai-understanding-output.png` |
-| AI-02 | Human escalation classification | `02-human-escalation-classification.png` |
-| AI-03 | Successful escalation workflow execution | `03-escalation-workflow-execution.png` |
-| AI-04 | Internal Gmail escalation notification | `04-internal-escalation-notification.png` |
+The AI-assisted processing architecture supports routine customer inquiries while identifying scenarios requiring human intervention.
+
+The simplified decision paths do not represent every conditional response, existing escalation acknowledgment, identity review, or exception-handling branch implemented within the original prototype.
+
+Detailed implementation responsibilities are described in the Workflow Guide and Workflow Architecture visual evidence documentation.
+
+### 8.3 AI and Escalation Evidence Register
+
+| Evidence ID | Evidence Description | Proposed Filename | Publication Status |
+|---|---|---|---|
+| AI-01 | AI understanding and structured output | `01-ai-understanding-output.png` | Pending |
+| AI-02 | Human escalation classification | `02-human-escalation-classification.png` | Pending |
+| AI-03 | Successful escalation workflow execution | `03-escalation-workflow-execution.png` | Pending |
+| AI-04 | Internal Gmail escalation notification | `04-internal-escalation-notification.png` | Pending |
+
+**Planned Evidence Directory:** `07-ai-and-escalation/`
+
+Related architectural evidence is already available in the published Workflow Architecture collection, particularly WF-04 and WF-05.
+
+The dedicated AI and Escalation evidence collection will focus on representative processing outputs, applicable runtime behavior, escalation decisions, and internal notification evidence.
+
+[View Related Workflow Architecture Evidence](./01-workflow-architecture/README.md)
+
+The proposed filenames may be refined following evidence selection and review.
 
 ### 8.4 Representative Escalation Scenarios
 
@@ -510,16 +632,28 @@ This diagram illustrates the principal operational lifecycle.
 
 It does not establish that every invalid status transition is technically prevented.
 
-### 9.5 Planned Dashboard Evidence Register
+### 9.5 Dashboard Evidence Register
 
-| Evidence ID | Evidence Description | Proposed Filename |
-|---|---|---|
-| DASH-01 | Dashboard overview | `01-human-support-dashboard-overview.png` |
-| DASH-02 | Individual escalation case | `02-escalation-case-details.png` |
-| DASH-03 | Agent assignment | `03-agent-assignment.png` |
-| DASH-04 | Case status updated to in progress | `04-case-in-progress.png` |
-| DASH-05 | Case resolution with notes | `05-case-resolution.png` |
-| DASH-06 | Case reopening with reason | `06-case-reopening.png` |
+| Evidence ID | Evidence Description | Proposed Filename | Publication Status |
+|---|---|---|---|
+| DASH-01 | Dashboard overview | `01-human-support-dashboard-overview.png` | Pending |
+| DASH-02 | Individual escalation case | `02-escalation-case-details.png` | Pending |
+| DASH-03 | Agent assignment | `03-agent-assignment.png` | Pending |
+| DASH-04 | Case status updated to in progress | `04-case-in-progress.png` | Pending |
+| DASH-05 | Case resolution with notes | `05-case-resolution.png` | Pending |
+| DASH-06 | Case reopening with reason | `06-case-reopening.png` | Pending |
+
+**Planned Evidence Directory:** `08-human-support-dashboard/`
+
+The dedicated Human Support Dashboard evidence collection will document representative human case management activities and observable operational behavior.
+
+The underlying Human Support Dashboard API architecture is already represented by WF-07 in the published Workflow Architecture visual evidence collection.
+
+[View Human Support Dashboard API Workflow Screenshot](./01-workflow-architecture/07-human-support-dashboard-api.png)
+
+[View Complete Workflow Architecture Documentation](./01-workflow-architecture/README.md)
+
+The dashboard evidence register will be updated following review and publication of the dedicated customer support administration screenshots.
 
 ### 9.6 Reopening Validation
 
@@ -591,27 +725,27 @@ sequenceDiagram
 
 The sequence diagram represents the logical demonstration journey rather than exact execution ordering for every internal workflow operation.
 
-### 10.3 Planned End-to-End Evidence Register
+### 10.3 End-to-End Evidence Register
 
-| Evidence ID | Evidence Description | Proposed Filename |
-|---|---|---|
-| EVID-01 | Successful integrated workflow execution | `01-integrated-workflow-execution.png` |
-| EVID-02 | Dashboard and CRM synchronization | `02-dashboard-crm-synchronization.png` |
-| EVID-03 | Complete escalation lifecycle evidence | `03-complete-escalation-lifecycle.png` |
+| Evidence ID | Evidence Description | Proposed Filename | Publication Status |
+|---|---|---|---|
+| EVID-01 | Successful integrated workflow execution | `01-integrated-workflow-execution.png` | Pending |
+| EVID-02 | Dashboard and CRM synchronization | `02-dashboard-crm-synchronization.png` | Pending |
+| EVID-03 | Complete escalation lifecycle evidence | `03-complete-escalation-lifecycle.png` | Pending |
 
-### 10.4 Evidence Consolidation
+**Planned Evidence Directory:** `09-end-to-end-validation/`
 
-Some screenshots may support multiple validation areas.
+The dedicated End-to-End Validation collection will consolidate representative evidence demonstrating the relationship between customer communication, workflow execution, AI processing, escalation management, human support activities, and CRM synchronization.
 
-Where appropriate, related evidence may be combined into a clearly labeled visual comparison.
+Where appropriate, existing published evidence may be referenced rather than duplicated.
 
-The objective is to provide meaningful evidence without unnecessarily duplicating images.
+The final evidence grouping may contain multiple screenshots supporting an individual evidence identifier.
 
----
+Publication of individual component screenshots does not independently establish successful completion of the entire integrated operational journey.
 
 ## 11. Evidence and Validation Mapping
 
-The following table connects the planned visual evidence categories with the functional validation references described in the Testing and Validation documentation.
+The following table connects published and planned visual evidence groups with the functional validation references described in the Testing and Validation documentation.
 
 | Validation Reference | Functionality | Relevant Evidence |
 |---|---|---|
@@ -635,9 +769,35 @@ The following table connects the planned visual evidence categories with the fun
 | VAL-18 | Case reopening with reason | DASH-06 |
 | VAL-19 | Dashboard and CRM synchronization | EVID-02, EVID-03 |
 
-The mapping identifies relevant planned evidence.
+### 11.1 Evidence Identifier Structure
 
-It does not imply that a single screenshot independently establishes every associated validation outcome.
+| Identifier Prefix | Evidence Category |
+|---|---|
+| WF | Workflow Architecture |
+| CH | Customer Communication Channels |
+| WEB | Customer-Facing Website Screenshots |
+| CHAT | Website Chat Screenshots |
+| CRM | CRM and Customer Context |
+| AI | AI Understanding and Escalation |
+| DASH | Human Support Dashboard |
+| EVID | End-to-End Validation |
+| VAL | Functional Validation Reference |
+
+WEB and CHAT identifiers provide supplementary screenshot-level references within the broader CH-01 and CH-02 evidence groups.
+
+The original functional validation references are preserved to maintain consistency with the Testing and Validation documentation.
+
+### 11.2 Evidence Publication and Validation
+
+Evidence publication status and functional validation status represent different aspects of the project.
+
+A published workflow screenshot may demonstrate implementation structure without independently demonstrating successful runtime behavior.
+
+A pending screenshot publication does not necessarily indicate that the associated functionality remains unimplemented or untested.
+
+The evidence mapping identifies relevant supporting materials. It does not imply that a single screenshot independently establishes every associated validation outcome.
+
+Refer to the [Testing and Validation documentation](../documentation/testing-and-validation.md) for observed outcomes, validation scope, and applicable limitations.
 
 ---
 
@@ -654,21 +814,39 @@ Screenshot filenames should use:
 - Consistent image extensions.
 - No unnecessary spaces or special characters.
 
-### 12.2 Examples
+### 12.2 Published Filename Examples
 
-```text
-01-email-intake-workflow.png
+The following examples are taken from the published visual evidence collections.
 
-03-central-customer-identification-crm.png
+#### Workflow Architecture
 
-04-ai-understanding-engine.png
+- `01-email-intake-workflow.png`
+- `03-central-customer-identification-crm.png`
+- `03a-customer-identification-and-matching.png`
+- `04-ai-understanding-engine.png`
+- `05b-escalation-notifications-and-crm-sync.png`
+- `06-response-delivery-router.png`
+- `07-human-support-dashboard-api.png`
 
-03-agent-assignment.png
+#### Customer-Facing Website
 
-05-case-resolution.png
+- `01-homepage-and-hero-section.png`
+- `02-course-catalogue-and-pricing.png`
+- `03-academy-value-and-learning-journey.png`
+- `04-frequently-asked-questions.png`
+- `05-contact-support-and-footer.png`
 
-06-case-reopening.png
-```
+#### Website Chat
+
+- `01-customer-identification-form.png`
+- `03-human-support-escalation-request.png`
+- `04-existing-escalation-acknowledgment.png`
+- `06-contextual-course-follow-up.png`
+- `08-returning-customer-escalation-follow-up.png`
+
+Supplementary workflow screenshots may use alphabetical suffixes, such as `03a`, `03b`, `06a`, and `06b`, to distinguish detailed views associated with a principal workflow.
+
+Filenames should remain descriptive, consistent, and aligned with their corresponding documentation references.
 
 ### 12.3 Image Presentation Standards
 
