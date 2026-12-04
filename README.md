@@ -397,6 +397,15 @@ This repository is intended for professional portfolio and educational demonstra
 - Workflow exports must be sanitized before publication.
 - Production deployment requires appropriate authentication, access controls, monitoring, and data protection measures.
 
+### Synthetic Customer Identities and Test Data
+
+All customer names presented throughout this project are synthetic identities created exclusively for demonstration, controlled testing, and portfolio documentation purposes. They do not represent actual NovaMind Academy customers.
+
+The customer interactions, support inquiries, conversation histories, and escalation scenarios are used to demonstrate the functional capabilities of the system within a controlled testing environment.
+
+Where genuine contact information, account identifiers, credentials, or private infrastructure details were involved in technical testing, sensitive values are redacted from published evidence as appropriate.
+
+The project demonstrates a functional prototype rather than a production customer support deployment.
 ---
 
 
