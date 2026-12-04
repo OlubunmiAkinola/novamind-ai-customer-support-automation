@@ -406,6 +406,10 @@ The customer interactions, support inquiries, conversation histories, and escala
 Where genuine contact information, account identifiers, credentials, or private infrastructure details were involved in technical testing, sensitive values are redacted from published evidence as appropriate.
 
 The project demonstrates a functional prototype rather than a production customer support deployment.
+
+---
+
+## Future Improvements
 ---
 
 
