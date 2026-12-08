@@ -35,7 +35,7 @@ Synthetic CRM datasets, operational records, knowledge base examples, and channe
 | Data Classification | Synthetic Demonstration Data |
 | Intended Use | Portfolio Review, Learning, Controlled Testing |
 | Implementation Status | Functional Portfolio Prototype |
-| Dataset Publication Status | In Preparation |
+| Dataset Publication Status | Published — 5 of 5 CSV Datasets |
 
 ---
 
@@ -170,15 +170,16 @@ The sample datasets are guided by the following principles.
 | Transparency | Distinguish illustrative data from observed execution evidence |
 | Maintainability | Keep datasets organized and independently reviewable |
 
-Exact CSV headers, required fields, and accepted values will be verified against the implemented CRM before dataset publication.
+The published sample datasets are designed to reflect the operational structures of the implemented CRM.
 
-The sample data will not introduce unsupported fields as though they were part of the original implementation.
+CSV headers, required fields, accepted values, and workflow mappings should be reviewed against the implementation before importing the datasets into a separate testing environment.
 
+Illustrative data structures are distinguished from verified implementation fields.
 ---
 
 ## 4. Sample Data Directory Structure
 
-The planned sample data directory is organized as follows:
+The published sample data directory is organized as follows:
 
 ```text
 sample-data/
@@ -201,31 +202,47 @@ sample-data/
 | `knowledge-base.csv` | Sample business knowledge and support information |
 | `channel-response-configuration.csv` | Representative channel response settings |
 
-The CSV files are planned supporting artifacts and will be published after schema verification and data preparation.
+All five CSV datasets have been published in the sample data directory as supporting portfolio artifacts.
 
+The datasets provide synthetic operational examples for technical review, learning, and controlled testing.
 ---
+
 
 ## 5. Dataset Publication Register
 
+The NovaMind Academy sample data collection contains five published CSV datasets representing the principal operational data areas of the customer support automation system.
+
 | ID | Dataset | Format | Publication Status |
 |---|---|---|---|
-| SD-01 | `customers.csv` | CSV | Planned |
-| SD-02 | `conversations.csv` | CSV | Planned |
-| SD-03 | `escalations.csv` | CSV | Planned |
-| SD-04 | `knowledge-base.csv` | CSV | Planned |
-| SD-05 | `channel-response-configuration.csv` | CSV | Planned |
+| SD-01 | [customers.csv](./customers.csv) | CSV | Published |
+| SD-02 | [conversations.csv](./conversations.csv) | CSV | Published |
+| SD-03 | [escalations.csv](./escalations.csv) | CSV | Published |
+| SD-04 | [knowledge-base.csv](./knowledge-base.csv) | CSV | Published |
+| SD-05 | [channel-response-configuration.csv](./channel-response-configuration.csv) | CSV | Published |
 
 ### 5.1 Publication Summary
 
 | Metric | Current Status |
 |---|---|
 | Planned datasets | 5 |
-| Published datasets | 0 |
-| Supporting dataset README | Available upon commit |
-| Schema verification | Pending |
-| Cross-dataset validation | Pending |
+| Published datasets | 5 |
+| Dataset publication completion | 100% |
+| Supporting dataset README | Published |
+| Dataset format | CSV |
+| Data classification | Synthetic Demonstration Data |
+| Schema verification | Subject to documented validation |
+| Cross-dataset validation | Subject to documented validation |
+| Intended use | Portfolio Review, Learning, Controlled Testing |
 
-This register will be updated as the datasets are created, reviewed, and published.
+### 5.2 Publication Scope
+
+The published sample datasets provide representative operational records covering customer profiles, customer conversations, human support escalations, business knowledge, and channel response configuration.
+
+Dataset publication confirms the availability of the supporting CSV artifacts within the repository.
+
+It does not independently establish successful workflow execution, complete data validation, production readiness, or guaranteed compatibility with every deployment environment.
+
+Reviewers should consult the CRM Data Model, Setup Guide, and Testing and Validation documentation before attempting controlled workflow reproduction.
 
 ---
 
@@ -283,7 +300,7 @@ The diagram presents a simplified logical view of the implemented architecture r
 
 ## 7. Customers Dataset
 
-**Planned file:** `customers.csv`
+Published file: [customers.csv](./customers.csv)
 
 The Customers dataset represents the customer profile information used by the centralized CRM.
 
@@ -327,7 +344,7 @@ Customer identification remains dependent on the availability, accuracy, and con
 
 ## 8. Conversations Dataset
 
-**Planned file:** `conversations.csv`
+Published file: [conversations.csv](./conversations.csv)
 
 The Conversations dataset represents customer interactions and selected processing information associated with the AI-powered support system.
 
@@ -380,13 +397,13 @@ flowchart TD
     F --> G["AI-Assisted Understanding"]
 ```
 
-The sample dataset will illustrate these relationships using consistent synthetic customer identifiers.
+The sample dataset is designed to illustrate these relationships using consistent synthetic customer identifiers.
 
 ---
 
 ## 9. Escalations Dataset
 
-**Planned file:** `escalations.csv`
+Published file: [escalations.csv](./escalations.csv)
 
 
 The Escalations dataset represents customer issues requiring human support involvement.
@@ -449,7 +466,7 @@ The dataset is intended to demonstrate:
 
 ## 10. Knowledge Base Dataset
 
-**Planned file:** `knowledge-base.csv`
+Published file: [knowledge-base.csv](./knowledge-base.csv)
 
 The Knowledge Base dataset represents structured business information intended to support AI-assisted customer understanding and response generation.
 
@@ -496,7 +513,7 @@ The information represents NovaMind Academy's project scenario and should not be
 
 ## 11. Channel Response Configuration Dataset
 
-**Planned file:** `channel-response-configuration.csv`
+Published file: [channel-response-configuration.csv](./channel-response-configuration.csv)
 
 This dataset represents channel-specific communication configuration associated with the customer support system.
 
@@ -519,7 +536,7 @@ Depending on the verified implementation, the dataset may represent:
 - Relevant communication preferences.
 - Support handling configuration.
 
-Exact configuration fields will be verified before publication.
+Configuration fields should be reviewed against the implemented channel response requirements before workflow reproduction.
 
 ### 11.3 Channel-Aware Communication
 
@@ -534,7 +551,7 @@ flowchart TD
     B --> F["WhatsApp"]
 ```
 
-The dataset will contain demonstration configuration only.
+The published dataset is intended to contain demonstration configuration only.
 
 Live endpoints, authentication headers, account identifiers, credentials, and private communication settings will not be included.
 
@@ -590,7 +607,7 @@ The implemented CRM uses Google Sheets.
 
 Therefore, relationships between records are maintained through workflow logic, identifiers, and operational data handling rather than traditional relational database constraints.
 
-The sample datasets will preserve these logical associations where supported by the verified schema.
+The sample datasets are designed to preserve these logical associations where supported by the implemented schema
 
 ---
 
@@ -661,7 +678,7 @@ flowchart TD
 | Handling | Determine appropriate support action |
 | Traceability | Preserve relevant processing outcomes |
 
-The Conversations dataset will illustrate selected stages through representative synthetic records.
+The Conversations dataset provides representative synthetic records intended to illustrate selected lifecycle stages
 
 ---
 
@@ -700,7 +717,7 @@ The sample escalation records are intended to illustrate:
 - Reopening reasons.
 - Relevant CRM synchronization.
 
-The published dataset will represent selected case states rather than a complete event-by-event audit log.
+The published dataset represents selected case states rather than a complete event-by-event audit log.
 
 ---
 
@@ -732,7 +749,7 @@ flowchart LR
 | Escalations | Human support case context |
 | Channel Response Configuration | Channel-aware response guidance |
 
-The sample records will illustrate information available to the support architecture.
+The sample records illustrate the types of information available to the support architecture.
 
 They do not guarantee the accuracy or consistency of every future AI-generated response.
 
@@ -805,38 +822,42 @@ These scenario identifiers are documentation references, not actual workflow exe
 
 ### 18.2 Routine Customer Inquiry
 
+
 ```mermaid
-flowchart LR
-    A["Customer Inquiry"]
-    A --> B["Customer Record"]
+flowchart TD
+    A["Customer Inquiry"] --> B["Customer Record"]
     B --> C["Conversation Record"]
-    C --> D["Knowledge-Based Understanding"]
+    C --> D["Knowledge Base"]
     D --> E["AI-Assisted Response"]
 ```
 
 ### 18.3 Human Support Escalation
 
+
 ```mermaid
-flowchart LR
-    A["Customer Issue"]
-    A --> B["Conversation Record"]
-    B --> C["Escalation Classification"]
+flowchart TD
+    A["Customer Issue"] --> B["Conversation Record"]
+    B --> C["Classify Escalation"]
     C --> D["Escalation Record"]
     D --> E["Human Support"]
 ```
 
 ### 18.4 Resolution and Reopening
 
+
 ```mermaid
-flowchart LR
-    A["Open Case"]
-    A --> B["Agent Handling"]
+flowchart TD
+    A["Open Case"] --> B["Agent Handling"]
     B --> C["Resolved Case"]
     C --> D["Recurring Issue"]
     D --> E["Reopened Case"]
+    E --> F["Open Status"]
 ```
 
-The scenarios will be represented using synthetic records after dataset preparation.
+
+The published synthetic datasets are designed to support representative operational scenarios involving routine inquiries, human support escalation, case ownership, resolution, and reopening.
+
+These examples are illustrative and should not be interpreted as independent records of successful workflow executions.
 
 ---
 
@@ -865,25 +886,48 @@ Data quality is essential for maintaining reliable relationships between custome
 
 ### 19.2 Validation Process
 
+
 ```mermaid
 flowchart TD
-    A["Verify Implemented CRM Schema"]
-    A --> B["Prepare Synthetic Records"]
-    B --> C["Validate CSV Structure"]
-    C --> D["Check Identifier Relationships"]
-    D --> E["Review Status and Lifecycle Consistency"]
-    E --> F["Perform Privacy Review"]
-    F --> G{"Validation Successful?"}
-    G -->|No| H["Correct Sample Data"]
-    H --> C
-    G -->|Yes| I["Publish Dataset"]
+    A["Review Schema"] --> B["Prepare Sample Data"]
+    B --> C["Validate CSV"]
+    C --> D["Check Identifiers"]
+    D --> E["Review Status Values"]
+    E --> F["Privacy Review"]
+    F --> G{"Checks Passed?"}
+
+    G -->|Yes| H["Publish Dataset"]
+    G -->|No| I["Correct Data"]
+    I --> C
 ```
 
 ### 19.3 Validation Status
 
-The checks above describe the intended validation process.
 
-They are not presented as completed test results before the datasets have been prepared and reviewed.
+### 19.3 Validation Status
+
+All five sample CSV datasets have been published as supporting artifacts within the NovaMind Academy project repository.
+
+Dataset publication and dataset validation are treated as separate activities.
+
+The validation checklist describes the structural, operational, relational, and privacy checks applicable to the published datasets.
+
+| Validation Area | Current Position |
+|---|---|
+| Dataset availability | All five CSV files published |
+| Dataset documentation | Published |
+| CSV structural integrity | Requires documented verification |
+| Schema alignment | Requires documented verification |
+| Identifier consistency | Requires documented verification |
+| Cross-dataset relationships | Requires documented verification |
+| Lifecycle consistency | Requires documented verification |
+| Privacy and sensitive information | Requires documented review |
+| Workflow execution using published datasets | Not independently established |
+| Production readiness | Not established |
+
+Completed validation results should be recorded separately from the intended validation methodology.
+
+The publication of synthetic sample data does not constitute independent confirmation of successful workflow reproduction or production readiness.
 
 ---
 
@@ -929,15 +973,16 @@ During dataset preparation and import:
 
 ### 20.4 Safe Testing Environment
 
+
 ```mermaid
 flowchart TD
-    A["Published Sample CSV Files"]
-    A --> B["Separate Testing Spreadsheet"]
-    B --> C["Configured Test Workflows"]
-    C --> D["Controlled Test Scenarios"]
-    D --> E["Review Generated Records"]
-    E --> F["Document Observations"]
+    A["Published CSV Files"] --> B["Test Spreadsheet"]
+    B --> C["Configure Workflows"]
+    C --> D["Controlled Testing"]
+    D --> E["Review Results"]
+    E --> F["Document Findings"]
 ```
+
 
 Sample records should not be imported directly into an active customer support environment.
 
@@ -1015,17 +1060,18 @@ Actual message delivery requires separately authorized test destinations.
 
 ### 22.3 Privacy Review
 
+
 ```mermaid
 flowchart TD
-    A["Prepared Sample Dataset"]
-    A --> B["Review Contact Information"]
-    B --> C["Review Message Content"]
-    C --> D["Review Identifiers and Configuration"]
-    D --> E["Check for Credentials and Private URLs"]
-    E --> F{"Sensitive Information Present?"}
-    F -->|Yes| G["Remove or Replace Information"]
-    G --> B
-    F -->|No| H["Approve for Publication"]
+    A["Sample Data"] --> B["Review Contacts"]
+    B --> C["Review Messages"]
+    C --> D["Check Identifiers"]
+    D --> E["Check Credentials"]
+    E --> F{"Sensitive Data?"}
+
+    F -->|No| G["Approve Publication"]
+    F -->|Yes| H["Remove or Replace"]
+    H --> B
 ```
 
 The privacy review is a publication safeguard and does not constitute a formal security certification.
@@ -1218,15 +1264,20 @@ The sample data collection extends this approach by making the underlying operat
 
 ---
 
+
 ## 29. Conclusion
 
-The NovaMind Academy sample data collection is intended to provide a structured representation of the operational data foundation supporting the AI-powered multi-channel customer support and human escalation system.
+The NovaMind Academy sample data collection provides a structured representation of the operational data foundation supporting the AI-Powered Multi-Channel Customer Support & Human Escalation System.
 
-By organizing customer profiles, conversation records, escalation information, business knowledge, and channel response configuration into documented synthetic datasets, the collection supports technical understanding, portfolio evaluation, and controlled testing.
+The collection contains five published synthetic CSV datasets covering customer profiles, conversation records, escalation information, business knowledge, and channel response configuration.
 
-The sample datasets complement the implemented workflow architecture, technical documentation, and published visual evidence while maintaining a clear distinction between synthetic demonstration records and observed system behavior.
+Together with the supporting dataset documentation, these artifacts make the operational data architecture more accessible to recruiters, technical reviewers, business stakeholders, and learners exploring integrated customer support automation.
 
-This approach reflects the importance of structured information, responsible data handling, customer context, and human accountability within AI-assisted customer support operations.
+The published datasets complement the implemented workflow architecture, technical documentation, and visual evidence while maintaining a clear distinction between synthetic demonstration records and observed system behavior.
+
+They support technical understanding, portfolio evaluation, and controlled testing without implying guaranteed workflow reproducibility or production readiness.
+
+This approach reflects the importance of structured information, responsible data handling, customer context, operational traceability, and human accountability within AI-assisted customer support operations.
 
 ---
 
