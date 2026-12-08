@@ -202,9 +202,12 @@ sample-data/
 | `knowledge-base.csv` | Sample business knowledge and support information |
 | `channel-response-configuration.csv` | Representative channel response settings |
 
+
 All five CSV datasets have been published in the sample data directory as supporting portfolio artifacts.
 
 The datasets provide synthetic operational examples for technical review, learning, and controlled testing.
+
+
 ---
 
 
@@ -553,7 +556,7 @@ flowchart TD
 
 The published dataset is intended to contain demonstration configuration only.
 
-Live endpoints, authentication headers, account identifiers, credentials, and private communication settings will not be included.
+Live endpoints, authentication headers, account identifiers, credentials, and private communication settings are excluded from the intended scope of the published sample datasets.
 
 ---
 
@@ -607,7 +610,7 @@ The implemented CRM uses Google Sheets.
 
 Therefore, relationships between records are maintained through workflow logic, identifiers, and operational data handling rather than traditional relational database constraints.
 
-The sample datasets are designed to preserve these logical associations where supported by the implemented schema
+The sample datasets are designed to preserve these logical associations where supported by the implemented schema.
 
 ---
 
@@ -678,7 +681,7 @@ flowchart TD
 | Handling | Determine appropriate support action |
 | Traceability | Preserve relevant processing outcomes |
 
-The Conversations dataset provides representative synthetic records intended to illustrate selected lifecycle stages
+The Conversations dataset provides representative synthetic records intended to illustrate selected lifecycle stages.
 
 ---
 
@@ -901,8 +904,6 @@ flowchart TD
     I --> C
 ```
 
-### 19.3 Validation Status
-
 
 ### 19.3 Validation Status
 
@@ -928,6 +929,7 @@ The validation checklist describes the structural, operational, relational, and 
 Completed validation results should be recorded separately from the intended validation methodology.
 
 The publication of synthetic sample data does not constitute independent confirmation of successful workflow reproduction or production readiness.
+
 
 ---
 
