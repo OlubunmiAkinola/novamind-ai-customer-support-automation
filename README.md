@@ -251,37 +251,38 @@ A custom Human Support Dashboard enables agents to manage escalations throughout
 NovaMind Academy connects three customer communication channels to seven modular n8n workflows, centralized CRM operations, AI-assisted customer understanding, and human support case management.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart TD
-    A[Website Chat] --> F[WF-03 Central CRM]
-    B[Email] --> D[WF-01 Email Intake]
-    C[WhatsApp] --> E[WF-02 WhatsApp Intake]
+    A[Website Chat] --> F[WF-03 CRM]
+    B[Email] --> D[WF-01 Intake]
+    C[WhatsApp] --> E[WF-02 Intake]
 
     D --> F
     E --> F
 
-    F <--> G[(Google Sheets CRM)]
-    F --> H[WF-04 AI Engine]
+    F <--> G[(Sheets CRM)]
+    F --> H[WF-04 AI]
 
     I[(Knowledge Base)] --> H
 
     H --> J{Human Needed?}
 
     J -->|No| K[AI Response]
-    K --> L[WF-06 Delivery Router]
-    L --> M[Customer Response]
+    K --> L[WF-06 Router]
+    L --> M[Reply]
 
-    J -->|Yes| N[WF-05 Escalation]
+    J -->|Yes| N[WF-05 Escalate]
 
     N --> O[Gmail Alert]
-    N --> P[Escalation Record]
-    N --> Q[Customer Acknowledgment]
+    N --> P[Case Record]
+    N --> Q[Acknowledge]
 
     P --> G
 
-    G <--> R[WF-07 Dashboard API]
-    R <--> S[Lovable Dashboard]
+    G <--> R[WF-07 API]
+    R <--> S[Dashboard]
 
-    S --> T[Human Case Management]
+    S --> T[Manage Case]
 ```
 
 ### Architecture Overview
@@ -468,13 +469,14 @@ It enables support agents to review customer issues, understand previous interac
 ### Escalation Lifecycle
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart TD
-    A[New Escalation] --> B[Open]
+    A[New Case] --> B[Open]
     B -->|Start Work| C[In Progress]
     C -->|Resolve Case| D[Resolved]
     D -->|Reopen Case| B
 
-    B -.-> E[Agent Assignment]
+    B -.-> E[Assign Agent]
     C -.-> E
 ```
 
