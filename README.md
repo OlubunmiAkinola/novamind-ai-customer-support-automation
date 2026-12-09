@@ -803,9 +803,11 @@ Explore the complete [Screenshots and Visual Evidence Directory](screenshots/REA
 
 ### Evidence Scope
 
-The published screenshots represent selected implementation activities, controlled testing scenarios, and operational demonstrations.
+The published screenshots document representative workflow executions, customer interactions, CRM operations, automated escalation processes, and human support case management.
 
-They support the documented functional capabilities of the system but do not independently establish continuous service reliability, production-scale performance, comprehensive security, or measurable business impact.
+Together, these artifacts provide visual evidence of the implemented system, its integrated operational capabilities, and the functional testing conducted throughout project development.
+
+The visual evidence complements the published workflow configurations, technical documentation, and testing results, providing a comprehensive view of the NovaMind Academy implementation.
 
 ---
 
@@ -897,27 +899,48 @@ Production deployment would require environment-specific configuration, appropri
 
 ## Security and Privacy
 
-This repository is intended for professional portfolio and educational demonstration purposes.
+The NovaMind Academy project incorporates responsible data handling, credential management, and documentation practices across its implementation, testing, and public portfolio presentation.
 
-- Customer support scenarios use fictional or anonymized data.
-- Private customer information must not be published.
-- API credentials and access tokens must not be committed.
-- Private webhook endpoints and authentication details must be concealed.
-- Workflow exports must be sanitized before publication.
-- Production deployment requires appropriate authentication, access controls, monitoring, and data protection measures.
+The repository is organized to demonstrate the system's technical and operational capabilities while protecting sensitive configuration information and private communication details.
+
+### Responsible Repository Publication
+
+The public repository follows the following publication principles:
+
+| Area | Publication Approach |
+|---|---|
+| Customer Information | Synthetic customer identities and representative support scenarios are used for portfolio demonstrations. |
+| Workflow Configurations | Sanitized workflow exports are provided for technical review and implementation reference. |
+| Credentials and Authentication | Environment-specific credentials and authentication settings are intended to remain outside publicly shared configurations. |
+| Webhooks and Infrastructure | Private infrastructure details are protected through appropriate sanitization and redaction. |
+| Visual Evidence | Screenshots are prepared to demonstrate implemented functionality while protecting sensitive information. |
+| Sample Datasets | Synthetic operational records support technical assessment, educational exploration, and controlled testing preparation. |
 
 ### Synthetic Customer Identities and Test Data
 
-All customer names presented throughout this project are synthetic identities created exclusively for demonstration, controlled testing, and portfolio documentation purposes. They do not represent actual NovaMind Academy customers.
+The customer identities presented throughout the NovaMind Academy project are synthetic identities created for implementation demonstrations, controlled testing, and professional portfolio documentation.
 
-The customer interactions, support inquiries, conversation histories, and escalation scenarios are used to demonstrate the functional capabilities of the system within a controlled testing environment.
+The representative customer interactions, support inquiries, conversation histories, and escalation scenarios demonstrate how the system manages customer support activities across multiple communication channels.
 
-Where genuine contact information, account identifiers, credentials, or private infrastructure details were involved in technical testing, sensitive values are redacted from published evidence as appropriate.
+Where genuine contact information, account identifiers, credentials, or private infrastructure details were involved during technical testing, sensitive values are intended to be excluded or redacted from publicly shared artifacts.
 
-The project demonstrates a functional prototype rather than a production customer support deployment.
+### Responsible Implementation Practices
+
+The project demonstrates practical consideration of:
+
+- Customer information protection.
+- Responsible CRM data management.
+- Credential and integration configuration management.
+- Secure publication of technical documentation.
+- Privacy-conscious preparation of visual evidence.
+- Separation of environment-specific configurations from public implementation resources.
+- Responsible use of artificial intelligence within customer support processes.
+
+For deployment in a production environment, appropriate authentication, role-based access controls, secure credential management, operational monitoring, and applicable data protection measures should be configured according to organizational requirements.
+
+These considerations reflect a responsible approach to developing and documenting integrated automation systems that support customer experience, operational accountability, and maintainability.
 
 ---
-
 
 ## Future Improvements
 
