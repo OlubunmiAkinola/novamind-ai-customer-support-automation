@@ -182,6 +182,36 @@ The demonstrations were conducted in a controlled implementation environment usi
 
 The project demonstrates functional implementation capabilities rather than measured production performance or enterprise-scale operational readiness.
 
+## Business Problem
+
+Businesses managing customer inquiries across multiple communication channels often face operational challenges that affect customer experience, service efficiency, and support team accountability.
+
+Common challenges include:
+
+- Fragmented customer conversations across communication channels.
+- Repetitive manual customer support activities.
+- Delayed responses to routine customer inquiries.
+- Duplicate or inconsistent customer records.
+- Limited visibility into customer conversation history.
+- Inefficient escalation of urgent, sensitive, or complex issues.
+- Lack of clear ownership and accountability in human support case management.
+- Customers having to repeat information when switching communication channels.
+- Difficulty maintaining consistent support processes across multiple systems.
+
+These challenges can negatively affect customer satisfaction, operational efficiency, support team productivity, and the continuity of customer relationships.
+
+### Operational Need
+
+An integrated customer support system should enable businesses to:
+
+- Centralize customer information and communication history.
+- Automate appropriate routine support activities.
+- Maintain customer context across communication channels.
+- Identify issues requiring human intervention.
+- Establish clear support case ownership.
+- Preserve operational visibility throughout the customer support lifecycle.
+
+NovaMind Academy was designed to demonstrate how AI, workflow automation, centralized CRM operations, and human oversight can address these operational needs within an integrated customer support environment
 
 ---
 
@@ -218,44 +248,59 @@ A custom Human Support Dashboard enables agents to manage escalations throughout
 
 ## System Architecture
 
+NovaMind Academy connects three customer communication channels to seven modular n8n workflows, centralized CRM operations, AI-assisted customer understanding, and human support case management.
+
 ```mermaid
 flowchart TD
-    A[Website Live Chat] --> D[Central Customer Identification and CRM]
-    B[WhatsApp] --> B1[WhatsApp Intake and Validation]
-    C[Email] --> C1[Email Intake and Normalization]
+    A[Website Chat] --> F[WF-03 Central CRM]
+    B[Email] --> D[WF-01 Email Intake]
+    C[WhatsApp] --> E[WF-02 WhatsApp Intake]
 
-    B1 --> D
-    C1 --> D
+    D --> F
+    E --> F
 
-    D <--> E[(Google Sheets CRM)]
-    D --> F[Customer Context and Conversation History]
-    F --> G[AI Understanding Engine]
+    F <--> G[(Google Sheets CRM)]
+    F --> H[WF-04 AI Engine]
 
-    K[(Knowledge Base)] --> G
+    I[(Knowledge Base)] --> H
 
-    G --> H{Human Support Required?}
+    H --> J{Human Needed?}
 
-    H -->|No| I[AI Generated Response]
-    H -->|Yes| J[Escalation Handler]
+    J -->|No| K[AI Response]
+    K --> L[WF-06 Delivery Router]
+    L --> M[Customer Response]
 
-    I --> L[Response Delivery]
-    I --> E
+    J -->|Yes| N[WF-05 Escalation]
 
-    J --> M[Gmail Escalation Notification]
-    J --> N[(Escalation Records)]
-    J --> L
+    N --> O[Gmail Alert]
+    N --> P[Escalation Record]
+    N --> Q[Customer Acknowledgment]
 
-    N --> O[Human Support Dashboard API]
-    O <--> P[Lovable Human Support Dashboard]
-    O <--> E
+    P --> G
 
-    P --> Q[Assign Agent]
-    P --> R[Update Status]
-    P --> S[Resolve Case]
-    P --> T[Reopen Case]
+    G <--> R[WF-07 Dashboard API]
+    R <--> S[Lovable Dashboard]
+
+    S --> T[Human Case Management]
 ```
 
-The architecture illustrates the logical flow of customer messages, AI processing, CRM interactions, and human escalation management.
+### Architecture Overview
+
+| Architecture Layer | Primary Responsibility |
+| --- | --- |
+| Communication Channels | Website chat, email, and WhatsApp customer interactions |
+| Message Intake | Channel-specific message reception, validation, and normalization |
+| Centralized CRM | Customer identification, conversation history, and operational records |
+| AI Understanding | Customer intent, sentiment, urgency, and response preparation |
+| Response Delivery | Applicable channel-specific customer response routing |
+| Human Escalation | Escalation processing, support notifications, and issue context |
+| Human Support Dashboard | Agent assignment, status management, resolution, and reopening |
+
+The architecture illustrates the logical relationships between major system components.
+
+The diagram is a simplified architectural representation rather than an exact node-to-node execution map. Customer acknowledgments and response delivery depend on the applicable communication channel and implemented routing conditions.
+
+For detailed implementation information, see the [System Architecture Documentation](./documentation/system-architecture.md) and [Workflow Guide](./documentation/workflow-guide.md).
 
 ---
 
@@ -423,17 +468,35 @@ It enables support agents to review customer issues, understand previous interac
 ### Escalation Lifecycle
 
 ```mermaid
-flowchart LR
-    A[Open] --> B[Agent Assigned]
-    B --> C[In Progress]
-    C --> D[Resolved]
-    D -->|Recurring Issue| E[Reopened]
-    E --> A
+flowchart TD
+    A[New Escalation] --> B[Open]
+    B -->|Start Work| C[In Progress]
+    C -->|Resolve Case| D[Resolved]
+    D -->|Reopen Case| B
+
+    B -.-> E[Agent Assignment]
+    C -.-> E
 ```
+
+The diagram illustrates a representative human support case lifecycle.
+
+| Lifecycle Element | Operational Meaning |
+| --- | --- |
+| Open | An escalation is available for human support review |
+| In Progress | A support agent is actively managing the issue |
+| Resolved | The issue has been closed with documented resolution information |
+| Agent Assignment | Establishes or updates responsibility for a support case |
+| Reopen Case | Returns a previously resolved case to open status with a documented reason |
 
 Agent assignment represents case ownership rather than a separate escalation status.
 
+Reopening represents a lifecycle action rather than an independent persistent escalation status.
+
 Previous resolution notes and assigned agent information are preserved when a resolved case is reopened.
+
+The diagram illustrates a representative support management path rather than an exhaustive specification of all permitted status transitions.
+
+For additional implementation details, see the [Escalation Lifecycle Documentation](./documentation/escalation-lifecycle.md) and [Human Support Dashboard Evidence](./screenshots/07-human-support-dashboard/).
 
 ---
 
