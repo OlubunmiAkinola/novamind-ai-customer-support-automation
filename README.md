@@ -131,28 +131,57 @@ Explore the NovaMind Academy implementation, supporting technical resources, and
 The repository is organized to support both high-level business evaluation and detailed technical exploration of the implemented solution.
 
 ---
+
 ## Project Demonstration
 
-A complete video walkthrough demonstrates the system architecture, customer interactions, AI processing, CRM integration, escalation notifications, and human support dashboard.
+The NovaMind Academy implementation has been demonstrated through controlled individual workflow executions, integrated system processes, and representative end-to-end customer support scenarios.
 
-**Demo video:** Link will be added after the privacy-reviewed recording is available.
+The demonstrations illustrate how customer communication, artificial intelligence, centralized CRM operations, automated escalation, and human support case management work together within an integrated automation system.
 
----
+### Video Demonstration
 
-## Business Problem
+**Demonstration Video Status:** Pending privacy-reviewed publication.
 
-Businesses managing customer inquiries across multiple communication channels often face challenges such as:
+The project walkthrough covers:
 
-- Fragmented customer conversations.
-- Repetitive manual support tasks.
-- Delayed responses to customer inquiries.
-- Duplicate or inconsistent customer records.
-- Limited visibility into customer conversation history.
-- Inefficient escalation of urgent and complex issues.
-- Lack of accountability in human support case management.
-- Customers having to repeat information across channels.
+- NovaMind Academy customer-facing website and live chat.
+- Modular n8n workflow architecture.
+- Website chat, email, and WhatsApp communication.
+- Centralized customer identification and CRM management.
+- Customer conversation history and cross-channel continuity.
+- AI-assisted customer understanding and response generation.
+- Automated human escalation and Gmail notifications.
+- Human Support Dashboard operations.
+- Support agent assignment and escalation status management.
+- Case resolution and reopening.
+- Dashboard and CRM synchronization.
 
-These challenges can negatively impact customer experience, operational efficiency, and support team productivity.
+The demonstration video link will be added following completion of the privacy review and publication process.
+
+### Explore the Available Demonstration Evidence
+
+Supporting technical and visual evidence is already available within the repository.
+
+| Evidence Resource | Demonstrated Scope |
+| --- | --- |
+| [Workflow Architecture](./screenshots/01-workflow-architecture/) | Modular automation workflows and system orchestration |
+| [Customer-Facing Website](./screenshots/02-customer-facing-website/) | NovaMind Academy customer interface |
+| [Website Chat](./screenshots/03-website-chat/) | Customer interactions and AI-assisted support |
+| [Email Support](./screenshots/04-email-support/) | Email-based customer support processes |
+| [WhatsApp Support](./screenshots/05-whatsapp-support/) | WhatsApp communication and customer support |
+| [CRM and Data Management](./screenshots/06-crm-and-data-management/) | Centralized customer, conversation, and escalation records |
+| [Human Support Dashboard](./screenshots/07-human-support-dashboard/) | Agent assignment, case management, resolution, and reopening |
+| [Testing and Validation Documentation](./documentation/testing-and-validation.md) | Documented functional testing and representative scenarios |
+| [Sample Data Validation Report](./sample-data/validation-report.md) | Static data quality and implementation assessment |
+
+The available evidence supports technical evaluation of the implemented system independently of the forthcoming video publication.
+
+### Demonstration Environment
+
+The demonstrations were conducted in a controlled implementation environment using representative customer support scenarios and synthetic customer identities.
+
+The project demonstrates functional implementation capabilities rather than measured production performance or enterprise-scale operational readiness.
+
 
 ---
 
@@ -249,59 +278,132 @@ The architecture illustrates the logical flow of customer messages, AI processin
 
 ## Workflow Architecture
 
-### 1. Website Chat Integration
+## Workflow Architecture
 
-- Receives customer messages through the NovaMind Academy website.
-- Sends incoming messages to the central customer identification workflow.
-- Supports automated customer responses and escalation acknowledgements.
+NovaMind Academy uses a modular automation architecture consisting of seven n8n workflows and three integrated customer communication channels.
 
-### 2. WhatsApp Intake
+The modular design separates customer message intake, centralized CRM operations, AI-assisted customer understanding, human escalation, response delivery, and dashboard integration into distinct functional components.
 
-- Receives incoming WhatsApp webhook events.
-- Validates incoming customer messages.
-- Filters unsupported events and outgoing messages.
-- Normalizes message data for centralized processing.
+### Workflow Inventory
 
-### 3. Email Intake
+| Workflow ID | Workflow | Primary Responsibility |
+| --- | --- | --- |
+| WF-01 | Email Intake | Incoming email processing and normalization |
+| WF-02 | WhatsApp Intake | Incoming WhatsApp message validation and normalization |
+| WF-03 | Central Customer Identification and CRM | Customer identification, conversation management, and centralized orchestration |
+| WF-04 | AI Understanding Engine | Customer understanding, classification, and response generation |
+| WF-05 | Central Escalation Handler | Human escalation processing, case management, and notifications |
+| WF-06 | Response Delivery Router | Channel-specific customer response delivery |
+| WF-07 | Human Support Dashboard API | Dashboard integration and human support case management |
+
+### Website Chat Integration
+
+Website chat is an integrated customer communication channel rather than a separate exported n8n workflow.
+
+The NovaMind Academy customer-facing website connects directly to the Central Customer Identification and CRM workflow.
+
+The integration supports:
+
+- Customer message submission through the website.
+- Centralized customer identification.
+- Customer conversation history retrieval.
+- AI-assisted customer support responses.
+- Human escalation acknowledgements.
+- CRM conversation recording.
+
+### WF-01 — Email Intake
 
 - Receives customer inquiries through Gmail.
-- Extracts relevant customer and message information.
+- Extracts relevant sender and message information.
 - Normalizes incoming email data.
-- Routes inquiries to the centralized support system.
+- Routes customer inquiries to the centralized support system.
 
-### 4. Central Customer Identification and CRM
+### WF-02 — WhatsApp Intake
 
-- Identifies existing customers using available contact information.
-- Creates customer records when required.
-- Retrieves relevant conversation history.
+- Receives incoming WhatsApp webhook events.
+- Validates supported incoming customer messages.
+- Filters unsupported events and outgoing messages.
+- Normalizes message data for centralized processing.
+- Routes valid customer inquiries to the central CRM workflow.
+
+### WF-03 — Central Customer Identification and CRM
+
+- Extracts available customer identity information.
+- Identifies existing customer records using available contact information.
+- Creates or updates customer records where appropriate.
+- Retrieves relevant customer conversation history.
 - Builds customer context for AI processing.
-- Records customer interactions in the CRM.
+- Records customer interactions in the centralized CRM.
+- Coordinates downstream AI processing and applicable response delivery.
 
-### 5. AI Understanding Engine
+### WF-04 — AI Understanding Engine
 
-- Analyzes incoming customer messages.
+- Analyzes incoming customer messages and available conversation context.
 - Classifies customer intent, sentiment, and urgency.
-- Retrieves relevant knowledge base information.
+- Incorporates relevant knowledge base information.
 - Generates contextual customer responses.
 - Determines whether human intervention is required.
-- Produces structured outputs for downstream workflows.
+- Parses and validates structured AI outputs.
+- Updates conversation records with AI processing information.
+- Initiates applicable human escalation processing.
 
-### 6. Central Escalation Handler
+### WF-05 — Central Escalation Handler
 
-- Processes requests requiring human intervention.
-- Creates escalation records.
-- Updates customer conversation information.
-- Sends automated Gmail notifications to human support.
-- Preserves relevant customer and issue context.
+- Processes customer issues requiring human intervention.
+- Retrieves relevant customer and conversation information.
+- Evaluates existing escalation records.
+- Creates or updates escalation records where appropriate.
+- Routes applicable support notifications through Gmail.
+- Updates relevant customer and conversation information.
+- Preserves customer and issue context for human support.
+- Provides escalation processing confirmation.
 
-### 7. Human Support Dashboard API
+Escalation processing confirmation does not represent final resolution of the customer issue.
 
-- Retrieves escalation records and customer information.
-- Supports agent assignment and reassignment.
+### WF-06 — Response Delivery Router
+
+- Receives prepared customer response information.
+- Evaluates applicable communication channel information.
+- Routes supported outbound responses through the configured delivery mechanisms.
+- Supports channel-specific response handling.
+- Separates external response delivery from centralized customer understanding and CRM processing.
+
+Successful workflow execution does not independently guarantee external message delivery under every operating condition.
+
+### WF-07 — Human Support Dashboard API
+
+- Provides dashboard access to relevant escalation and customer information.
+- Supports support agent assignment and reassignment.
 - Processes escalation status updates.
 - Records case resolution notes.
 - Supports reopening of previously resolved cases.
-- Synchronizes dashboard actions with Google Sheets.
+- Preserves relevant support ownership and resolution information.
+- Synchronizes applicable dashboard actions with Google Sheets CRM records.
+
+### Architectural Design Principles
+
+| Design Principle | Implementation Approach |
+| --- | --- |
+| Modularity | Separate workflows with defined functional responsibilities |
+| Centralized Customer Context | Shared CRM records and relevant conversation history |
+| Multi-Channel Communication | Website chat, email, and WhatsApp integration |
+| AI-Assisted Decision-Making | Structured customer understanding and response preparation |
+| Human Oversight | Escalation routing and human support case ownership |
+| Operational Traceability | Centralized customer, conversation, and escalation records |
+| Maintainability | Separation of intake, processing, delivery, and case management |
+| Technical Transparency | Published workflow exports and supporting documentation |
+
+### Explore the Workflow Implementation
+
+- [Published Workflow Exports](./workflows/)
+- [Workflow Guide](./documentation/workflow-guide.md)
+- [System Architecture Documentation](./documentation/system-architecture.md)
+- [Workflow Architecture and Visual Evidence](./screenshots/01-workflow-architecture/)
+- [Setup Guide](./documentation/setup-guide.md)
+
+The published workflow exports provide supporting implementation resources for technical review and controlled reproduction.
+
+Reproduction in a separate environment requires appropriate credentials, workflow references, spreadsheet configuration, webhook settings, and authorized communication channel connections.
 
 ---
 
