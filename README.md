@@ -278,8 +278,6 @@ The architecture illustrates the logical flow of customer messages, AI processin
 
 ## Workflow Architecture
 
-## Workflow Architecture
-
 NovaMind Academy uses a modular automation architecture consisting of seven n8n workflows and three integrated customer communication channels.
 
 The modular design separates customer message intake, centralized CRM operations, AI-assisted customer understanding, human escalation, response delivery, and dashboard integration into distinct functional components.
