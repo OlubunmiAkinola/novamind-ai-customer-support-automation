@@ -116,7 +116,7 @@ Explore the NovaMind Academy implementation, supporting technical resources, and
 | [Sample Data](./sample-data/) | Published synthetic CRM and supporting operational datasets |
 | [Sample Data Validation Report](./sample-data/validation-report.md) | Detailed data quality and implementation assessment |
 | [Testing and Validation](./documentation/testing-and-validation.md) | Functional testing methodology and representative system scenarios |
-[Sample Data and Technical Assessment](#sample-data-and-technical-assessment)
+| [Sample Data and Technical Assessment](#sample-data-and-technical-assessment) | Dataset quality assessment, CRM schema alignment, technical findings, and implementation limitations |
 | [Setup Guide](./documentation/setup-guide.md) | Configuration requirements and implementation guidance |
 | [Human Support Dashboard](#human-in-the-loop-support-dashboard) | Human escalation management and case lifecycle capabilities |
 | [About the Developer](#about-the-developer) | Professional background and areas of specialization |
@@ -777,21 +777,41 @@ Actual time savings, cost reductions, and customer satisfaction improvements wou
 
 ## Project Screenshots
 
-Privacy-reviewed screenshots will be added to demonstrate:
+The NovaMind Academy repository includes organized visual evidence documenting the implemented customer support automation system, representative customer interactions, workflow execution, centralized CRM operations, and human support case management.
 
-- NovaMind Academy website and live chat.
-- n8n workflow architecture.
-- AI-generated customer responses.
-- Google Sheets CRM.
-- Automated escalation notifications.
-- Human Support Dashboard.
-- Case resolution and reopening.
+The screenshots support technical review and provide visual context for the documented implementation and controlled testing activities.
+
+### Visual Evidence Directory
+
+| Evidence Category | Demonstrated Capability |
+|---|---|
+| [Workflow Architecture](screenshots/01-workflow-architecture/) | Modular n8n workflows, system orchestration, and automation logic |
+| [Customer-Facing Website](screenshots/02-customer-facing-website/) | Customer-facing interface and support accessibility |
+| [Website Chat](screenshots/03-website-chat/) | Customer interactions, AI-assisted responses, and support continuity |
+| [Email Support](screenshots/04-email-support/) | Email intake, customer support responses, and escalation demonstrations |
+| [WhatsApp Support](screenshots/05-whatsapp-support/) | WhatsApp communication and cross-channel customer support |
+| [CRM and Data Management](screenshots/06-crm-and-data-management/) | Centralized customer profiles, conversation records, and escalation information |
+| [Human Support Dashboard](screenshots/07-human-support-dashboard/) | Agent assignment, status management, case resolution, reopening, and CRM synchronization |
+
+### Evidence Organization
+
+The visual evidence is organized into seven categories to support structured exploration of the system's technical implementation and operational capabilities.
+
+Supporting descriptions provide context for the screenshots, demonstrated functionality, and applicable implementation limitations.
+
+Explore the complete [Screenshots and Visual Evidence Directory](screenshots/README.md).
+
+### Evidence Scope
+
+The published screenshots represent selected implementation activities, controlled testing scenarios, and operational demonstrations.
+
+They support the documented functional capabilities of the system but do not independently establish continuous service reliability, production-scale performance, comprehensive security, or measurable business impact.
 
 ---
 
 ## Repository Structure
 
-Planned repository organization:
+The NovaMind Academy repository is organized to support structured technical review, implementation exploration, operational understanding, and evidence-based portfolio evaluation.
 
 ```text
 novamind-ai-customer-support-automation/
@@ -800,28 +820,78 @@ novamind-ai-customer-support-automation/
 ├── workflows/
 ├── documentation/
 ├── screenshots/
-├── sample-data/
-├── testing/
-└── .gitignore
+└── sample-data/
 ```
 
-Supporting documentation and sanitized workflow exports will be added progressively.
+### Repository Directory Guide
+
+| Resource | Purpose |
+|---|---|
+| [Main README](README.md) | Project overview, architecture, capabilities, assessment results, and professional relevance |
+| [Workflows](workflows/) | Published sanitized n8n workflow configurations |
+| [Documentation](documentation/) | Technical architecture, CRM data model, workflow guidance, escalation lifecycle, setup, and validation documentation |
+| [Screenshots](screenshots/) | Organized visual evidence of implementation and representative controlled testing |
+| [Sample Data](sample-data/) | Synthetic operational datasets and supporting data quality assessment resources |
+
+### Repository Organization Principles
+
+The repository separates workflow configurations, technical documentation, visual evidence, and sample data to support:
+
+- Structured technical exploration.
+- Clear implementation documentation.
+- Workflow maintainability.
+- Operational traceability.
+- Responsible publication of supporting artifacts.
+- Efficient portfolio review by technical and non-technical audiences.
+
+The published artifacts provide complementary perspectives on the implemented customer support automation system.
 
 ---
 
 ## Setup Requirements
 
-To reproduce the system in a separate environment, the following resources are required:
+The NovaMind Academy implementation integrates workflow automation, AI-assisted customer understanding, centralized CRM operations, communication channels, and human support interfaces.
 
-- An n8n instance.
-- OpenAI API access.
-- Google Sheets and Gmail integrations.
-- A supported WhatsApp API connection.
-- A customer-facing website or chat interface.
-- A human support dashboard.
-- Secure webhook and API configurations.
+Configuring a comparable implementation in a separate environment requires the appropriate services, credentials, integrations, and environment-specific settings.
 
-Workflow-specific setup instructions will accompany the sanitized workflow exports.
+### Implementation Requirements
+
+| Component | Requirement |
+|---|---|
+| Workflow Automation | An appropriately configured n8n instance |
+| AI Understanding | OpenAI API access and applicable model configuration |
+| Centralized CRM | Google Sheets and the required CRM data structure |
+| Email Communication | Gmail integration and authorized account access |
+| WhatsApp Communication | A supported WhatsApp API connection |
+| Website Chat | A compatible customer-facing website or chat interface |
+| Human Support Dashboard | A compatible administrative interface and dashboard API integration |
+| Workflow Communication | Configured workflow references, webhooks, and API connections |
+| Security Configuration | Appropriate credential management, authentication, access controls, and data protection measures |
+
+### Implementation Resources
+
+The repository provides supporting resources for technical exploration and environment preparation:
+
+| Resource | Purpose |
+|---|---|
+| [Setup Guide](documentation/setup-guide.md) | Configuration requirements and implementation guidance |
+| [Workflow Exports](workflows/) | Published sanitized workflow configurations |
+| [Workflow Guide](documentation/workflow-guide.md) | Workflow responsibilities, processing logic, and integration relationships |
+| [System Architecture](documentation/system-architecture.md) | System components and architectural relationships |
+| [CRM Data Model](documentation/crm-data-model.md) | Centralized CRM structure and logical data relationships |
+| [Sample Data](sample-data/) | Synthetic operational datasets for technical review and controlled testing preparation |
+
+### Configuration and Reproduction Considerations
+
+The NovaMind Academy system was successfully implemented and functionally validated through controlled testing, integrated workflow executions, and representative end-to-end customer support scenarios.
+
+The implementation is supported by documented workflow executions, customer interactions, centralized CRM records, automated escalation notifications, and human support dashboard demonstrations.
+
+The published workflow exports are sanitized versions of the implemented workflows, prepared for responsible public sharing, technical review, educational exploration, and implementation reference.
+
+To configure the workflows in a separate environment, users must provide the appropriate credentials, workflow references, spreadsheet identifiers, webhook endpoints, and integration settings.
+
+Production deployment would require environment-specific configuration, appropriate security controls, operational monitoring, and scalability considerations.
 
 ---
 
