@@ -1026,9 +1026,18 @@ NovaMind Academy reflects this approach by bringing together customer communicat
 
 ### Let's Connect
 
-I am interested in opportunities and collaborations involving business operations, CRM systems, AI workflow automation, customer success, customer support transformation, and process improvement.
+I am open to professional opportunities, consulting engagements,
+freelance projects, and collaborations involving business operations,
+CRM systems, AI workflow automation, customer success, customer
+support transformation, and process improvement.
 
-**GitHub:** [OlubunmiAkinola](https://github.com/OlubunmiAkinola)
+Whether you are a recruiter, hiring manager, business owner, or
+professional looking to collaborate, I would be happy to connect
+and explore how my expertise can support your goals.
+
+- **GitHub:** [OlubunmiAkinola](https://github.com/OlubunmiAkinola)
+- **Email:** [olubunmi.akinola19@gmail.com](mailto:olubunmi.akinola19@gmail.com)
+- **Book a Call:** [Schedule a Professional Introduction & Discovery Call](https://calendly.com/olubunmiakinola/lets-connect)
 
 ---
 
