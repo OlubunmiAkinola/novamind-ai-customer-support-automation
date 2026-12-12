@@ -145,7 +145,7 @@ The demonstrations illustrate how customer communication, artificial intelligenc
 
 **Demonstration Video Status:** Published and publicly accessible.
 
-[![NovaMind Academy - AI-Powered Multi-Channel Customer Support and Human Escalation System](https://img.youtube.com/vi/rBmDKKrQyql/maxresdefault.jpg)](https://youtu.be/rBmDKKrQyql)
+[![NovaMind Academy - AI-Powered Multi-Channel Customer Support and Human Escalation System](https://i.ytimg.com/vi/rBmDKKrQyql/hqdefault.jpg)](https://youtu.be/rBmDKKrQyql)
 
 **[Watch the Full Project Demonstration on YouTube](https://youtu.be/rBmDKKrQyql)**
 
@@ -181,21 +181,6 @@ The demonstration is intended to support technical evaluation, professional port
 
 > **Demonstration Disclaimer:** NovaMind Academy is a portfolio implementation developed as part of the BigBrain n8n Internship. The demonstration uses synthetic customer data and representative support scenarios within a controlled implementation environment. It does not represent measured production performance, actual customer records, or independently certified enterprise-scale operational readiness.
 
-The project walkthrough covers:
-
-- NovaMind Academy customer-facing website and live chat.
-- Modular n8n workflow architecture.
-- Website chat, email, and WhatsApp communication.
-- Centralized customer identification and CRM management.
-- Customer conversation history and cross-channel continuity.
-- AI-assisted customer understanding and response generation.
-- Automated human escalation and Gmail notifications.
-- Human Support Dashboard operations.
-- Support agent assignment and escalation status management.
-- Case resolution and reopening.
-- Dashboard and CRM synchronization.
-
-The demonstration video link will be added following completion of the privacy review and publication process.
 
 ### Explore the Available Demonstration Evidence
 
