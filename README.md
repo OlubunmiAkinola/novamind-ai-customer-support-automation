@@ -4,7 +4,9 @@
 
 ![n8n](https://img.shields.io/badge/Automation-n8n-EA4B71)
 ![OpenAI](https://img.shields.io/badge/AI-OpenAI-412991)
-![Google Sheets](https://img.shields.io/badge/CRM-Google%20Sheets-34A853)
+![Google Sheets](https://img.shields.io/badge/CRM-Google%20Sheets-34A853)<img width="1907" height="952" alt="image" src="https://github.com/user-attachments/assets/e99e6c90-c568-4afa-898b-74fbf6872965" />
+<img width="1907" height="952" alt="image" src="https://github.com/user-attachments/assets/6d68b67d-4564-4b82-b869-26f3921ecd83" />
+
 ![Lovable](https://img.shields.io/badge/Frontend-Lovable-8B5CF6)
 ![WhatsApp](https://img.shields.io/badge/Channel-WhatsApp-25D366)
 ![Gmail](https://img.shields.io/badge/Channel-Gmail-EA4335)
@@ -141,7 +143,43 @@ The demonstrations illustrate how customer communication, artificial intelligenc
 
 ### Video Demonstration
 
-**Demonstration Video Status:** Pending privacy-reviewed publication.
+**Demonstration Video Status:** Published and publicly accessible.
+
+[![NovaMind Academy - AI-Powered Multi-Channel Customer Support and Human Escalation System](https://img.youtube.com/vi/rBmDKKrQyql/maxresdefault.jpg)](https://youtu.be/rBmDKKrQyql)
+
+**[Watch the Full Project Demonstration on YouTube](https://youtu.be/rBmDKKrQyql)**
+
+| Video Information | Details |
+| --- | --- |
+| Project | NovaMind Academy |
+| Demonstration Type | End-to-End System Walkthrough |
+| Platform | YouTube |
+| Duration | Approximately 23 minutes |
+| Publication Date | December 12, 2026 |
+| Accessibility | Public |
+| Demonstration Environment | Controlled Implementation Environment |
+| Data Classification | Synthetic Demonstration Data |
+
+The video provides a walkthrough of the NovaMind Academy AI-Powered Multi-Channel Customer Support and Human Escalation System, illustrating how artificial intelligence, workflow automation, centralized CRM operations, customer communication, and human support case management work together within an integrated business system.
+
+The project walkthrough covers:
+
+- NovaMind Academy customer-facing website and live chat.
+- Modular n8n workflow architecture.
+- Website chat, email, and WhatsApp communication.
+- Centralized customer identification and CRM management.
+- Customer conversation history and cross-channel continuity.
+- AI-assisted customer understanding and response generation.
+- Knowledge-based automated customer support.
+- Automated human escalation and Gmail notifications.
+- Human Support Dashboard operations.
+- Support agent assignment and escalation status management.
+- Case resolution and reopening.
+- Dashboard and CRM synchronization.
+
+The demonstration is intended to support technical evaluation, professional portfolio review, and an understanding of the implemented customer support automation architecture.
+
+> **Demonstration Disclaimer:** NovaMind Academy is a portfolio implementation developed as part of the BigBrain n8n Internship. The demonstration uses synthetic customer data and representative support scenarios within a controlled implementation environment. It does not represent measured production performance, actual customer records, or independently certified enterprise-scale operational readiness.
 
 The project walkthrough covers:
 
@@ -175,7 +213,9 @@ Supporting technical and visual evidence is already available within the reposit
 | [Testing and Validation Documentation](./documentation/testing-and-validation.md) | Documented functional testing and representative scenarios |
 | [Sample Data Validation Report](./sample-data/validation-report.md) | Static data quality and implementation assessment |
 
-The available evidence supports technical evaluation of the implemented system independently of the forthcoming video publication.
+The available technical and visual evidence complements the published video demonstration and supports a more detailed evaluation of the implemented system architecture, workflow functionality, CRM operations, and human support processes.
+
+Together, the video demonstration, workflow exports, technical documentation, screenshots, sample datasets, and validation reports provide a structured foundation for professional portfolio review and technical assessment.
 
 ### Demonstration Environment
 
