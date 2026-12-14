@@ -145,16 +145,16 @@ The demonstrations illustrate how customer communication, artificial intelligenc
 
 **Demonstration Video Status:** Published and publicly accessible.
 
-[![NovaMind Academy Project Demonstration](screenshots/08-project-demonstration/novamind-project-demo-thumbnail.webp)](https://www.youtube.com/watch?v=rBmDKKrQyql)
+[![NovaMind Academy Project Demonstration](screenshots/08-project-demonstration/novamind-project-demo-thumbnail.webp)](https://youtu.be/rBmDKKrQyqI)
 
-**[Watch the Full Project Demonstration on YouTube](https://www.youtube.com/watch?v=rBmDKKrQyql)**
+**[Watch the Full Project Demonstration on YouTube](https://youtu.be/rBmDKKrQyqI)**
 
 | Video Information | Details |
 | --- | --- |
 | Project | NovaMind Academy |
 | Demonstration Type | End-to-End System Walkthrough |
 | Platform | YouTube |
-| Duration | Approximately 23 minutes |
+| Duration | 23 minutes, 17 seconds |
 | Publication Date | December 12, 2026 |
 | Accessibility | Public |
 | Demonstration Environment | Controlled Implementation Environment |
