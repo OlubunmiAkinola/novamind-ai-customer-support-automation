@@ -145,7 +145,6 @@ The demonstrations illustrate how customer communication, artificial intelligenc
 
 **Demonstration Video Status:** Published and publicly accessible.
 
-[![NovaMind Academy - AI-Powered Multi-Channel Customer Support and Human Escalation System](https://i.ytimg.com/vi/rBmDKKrQyql/hqdefault.jpg)](https://youtu.be/rBmDKKrQyql)
 
 **[Watch the Full Project Demonstration on YouTube](https://youtu.be/rBmDKKrQyql)**
 
