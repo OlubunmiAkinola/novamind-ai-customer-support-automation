@@ -12,7 +12,7 @@
 ![Status](https://img.shields.io/badge/Status-Functional%20Implementation-success)
 ![Testing](https://img.shields.io/badge/Testing-Functional%20%26%20End--to--End-success)
 ![Documentation](https://img.shields.io/badge/Documentation-Published-blue)
-![Data](https://img.shields.io/badge/Sample%20Data-Validated-success)
+![Data](https://img.shields.io/badge/Sample%20Data-Statically%20Validated-success)
 
 > Connecting AI, workflow automation, customer relationship management, and human support into one intelligent customer service ecosystem.
 
@@ -158,7 +158,7 @@ The demonstrations illustrate how customer communication, artificial intelligenc
 | Project | NovaMind Academy |
 | Demonstration Type | End-to-End System Walkthrough |
 | Platform | YouTube |
-| Duration | 23 minutes, 17 seconds |
+| Duration | 23 minutes, 16 seconds |
 | Publication Date | December 12, 2026 |
 | Accessibility | Public |
 | Demonstration Environment | Controlled Implementation Environment |
@@ -241,7 +241,7 @@ An integrated customer support system should enable businesses to:
 - Establish clear support case ownership.
 - Preserve operational visibility throughout the customer support lifecycle.
 
-NovaMind Academy was designed to demonstrate how AI, workflow automation, centralized CRM operations, and human oversight can address these operational needs within an integrated customer support environment
+NovaMind Academy was designed to demonstrate how AI, workflow automation, centralized CRM operations, and human oversight can address these operational needs within an integrated customer support environment.
 
 ---
 
@@ -762,6 +762,7 @@ These activities reflect a systems-oriented approach that connects workflow auto
 | Resource | Purpose |
 |---|---|
 | [Sample Data and Dataset Guide](sample-data/README.md) | Dataset descriptions, intended usage, relationships, and implementation considerations |
+| [Sample Data Validation Report](sample-data/validation-report.md) | Detailed static data quality assessment, workflow mapping review, technical findings, and documented limitations |
 | [Published Sample Datasets](sample-data/) | Synthetic operational records for technical review and controlled testing preparation |
 | [CRM Data Model](documentation/crm-data-model.md) | CRM structure, logical relationships, and operational data management |
 | [Workflow Guide](documentation/workflow-guide.md) | Workflow responsibilities, implementation logic, and system integration |
@@ -821,10 +822,13 @@ The screenshots support technical review and provide visual context for the docu
 | [WhatsApp Support](screenshots/05-whatsapp-support/) | WhatsApp communication and cross-channel customer support |
 | [CRM and Data Management](screenshots/06-crm-and-data-management/) | Centralized customer profiles, conversation records, and escalation information |
 | [Human Support Dashboard](screenshots/07-human-support-dashboard/) | Agent assignment, status management, case resolution, reopening, and CRM synchronization |
+| [Project Demonstration](screenshots/08-project-demonstration/) | Project demonstration thumbnail and supporting video navigation |
 
 ### Evidence Organization
 
-The visual evidence is organized into seven categories to support structured exploration of the system's technical implementation and operational capabilities.
+The visual evidence is organized into seven implementation evidence categories and one dedicated project demonstration collection, providing eight organized visual evidence collections.
+
+The repository contains 65 published implementation screenshots and one project demonstration thumbnail, representing 66 repository visual assets. The full project demonstration video is hosted externally on YouTube.
 
 Supporting descriptions provide context for the screenshots, demonstrated functionality, and applicable implementation limitations.
 
@@ -941,7 +945,7 @@ The public repository follows the following publication principles:
 | Customer Information | Synthetic customer identities and representative support scenarios are used for portfolio demonstrations. |
 | Workflow Configurations | Sanitized workflow exports are provided for technical review and implementation reference. |
 | Credentials and Authentication | Environment-specific credentials and authentication settings are intended to remain outside publicly shared configurations. |
-| Webhooks and Infrastructure | Private infrastructure details are protected through appropriate sanitization and redaction. |
+| Webhooks and Infrastructure | Private infrastructure details are intended to be excluded or redacted from publicly shared artifacts. |
 | Visual Evidence | Screenshots are prepared to demonstrate implemented functionality while protecting sensitive information. |
 | Sample Datasets | Synthetic operational records support technical assessment, educational exploration, and controlled testing preparation. |
 
