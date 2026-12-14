@@ -1,12 +1,11 @@
 
 # NovaMind Academy
+
 ## AI-Powered Multi-Channel Customer Support & Human Escalation System
 
 ![n8n](https://img.shields.io/badge/Automation-n8n-EA4B71)
 ![OpenAI](https://img.shields.io/badge/AI-OpenAI-412991)
-![Google Sheets](https://img.shields.io/badge/CRM-Google%20Sheets-34A853)<img width="1907" height="952" alt="image" src="https://github.com/user-attachments/assets/e99e6c90-c568-4afa-898b-74fbf6872965" />
-<img width="1907" height="952" alt="image" src="https://github.com/user-attachments/assets/6d68b67d-4564-4b82-b869-26f3921ecd83" />
-
+![Google Sheets](https://img.shields.io/badge/CRM-Google%20Sheets-34A853)
 ![Lovable](https://img.shields.io/badge/Frontend-Lovable-8B5CF6)
 ![WhatsApp](https://img.shields.io/badge/Channel-WhatsApp-25D366)
 ![Gmail](https://img.shields.io/badge/Channel-Gmail-EA4335)
@@ -16,6 +15,7 @@
 ![Data](https://img.shields.io/badge/Sample%20Data-Validated-success)
 
 > Connecting AI, workflow automation, customer relationship management, and human support into one intelligent customer service ecosystem.
+
 
 ---
 
