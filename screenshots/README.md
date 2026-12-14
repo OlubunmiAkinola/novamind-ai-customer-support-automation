@@ -1473,7 +1473,7 @@ The published project demonstration video complements the technical documentatio
 | Data Context | Synthetic demonstration data |
 | Supporting Collection | [08 — Project Demonstration](08-project-demonstration/README.md) |
 
-[Watch the Project Demonstration on YouTube](https://www.youtube.com/watch?v=rBmDKKrQyql)
+[Watch the Project Demonstration on YouTube]([https://youtu.be/rBmDKKrQyqI)
 
 ### 22.2 Demonstration Coverage
 
@@ -1531,7 +1531,7 @@ The recording complements the controlled testing evidence and does not independe
 | Project Demonstration | 0 (1 conceptual thumbnail) | [View Collection](08-project-demonstration/README.md) |
 | **Total** | **65** | **8 Dedicated Collections** |
 
-The external [YouTube demonstration](https://www.youtube.com/watch?v=rBmDKKrQyql) is counted separately from repository visual assets.
+The external [YouTube demonstration](https://youtu.be/rBmDKKrQyqI) is counted separately from repository visual assets.
 
 ---
 
@@ -1601,7 +1601,7 @@ The published evidence provides a structured foundation for evaluating the funct
 
 **Published Visual Evidence:** 65 Implementation Screenshots and 1 Conceptual Thumbnail Across Eight Dedicated Collections
 
-**Published Demonstration:** [YouTube Project Demonstration](https://www.youtube.com/watch?v=rBmDKKrQyql)
+**Published Demonstration:** [YouTube Project Demonstration](https://youtu.be/rBmDKKrQyqI)
 
 **Implementation Status:** Functional Portfolio Prototype
 
