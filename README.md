@@ -58,7 +58,11 @@ NovaMind Academy demonstrates the practical implementation of an integrated cust
 | Documented functional testing areas | 14 |
 | Human support management actions successfully tested | 4 |
 | Supporting technical documents | 6 |
-| Visual evidence categories | 7 |
+| Implementation visual evidence categories | 7 |
+| Dedicated visual evidence collections | 8 |
+| Published implementation screenshots | 65 |
+| Total repository visual assets | 66 |
+| Published project demonstration videos | 1 |
 | Published synthetic CSV datasets | 5 |
 | Synthetic operational records reviewed | 49 |
 | Dataset columns reviewed | 61 |
