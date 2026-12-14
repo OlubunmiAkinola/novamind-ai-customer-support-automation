@@ -1473,7 +1473,7 @@ The published project demonstration video complements the technical documentatio
 | Data Context | Synthetic demonstration data |
 | Supporting Collection | [08 — Project Demonstration](08-project-demonstration/README.md) |
 
-[Watch the Project Demonstration on YouTube]([https://youtu.be/rBmDKKrQyqI)
+[Watch the Project Demonstration on YouTube](https://youtu.be/rBmDKKrQyqI)
 
 ### 22.2 Demonstration Coverage
 
