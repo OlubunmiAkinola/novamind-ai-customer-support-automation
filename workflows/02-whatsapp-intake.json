@@ -97,7 +97,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://your-n8n.example.com/webhook/YOUR_CUSTOMER_LOOKUP_PATH",
+        "url": "https://your-n8n.example.com/webhook/your-novamind-customer-lookup",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
