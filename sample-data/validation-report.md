@@ -1097,7 +1097,7 @@ The previously documented dashboard evidence includes representative case manage
 | Reopened case | [Reopened Escalation Details](../screenshots/07-human-support-dashboard/05-reopened-escalation-details.png) |
 | Reopening reason | [Reopen Reason and Support Continuity](../screenshots/07-human-support-dashboard/06-reopen-reason-and-support-continuity.png) |
 | In-progress case | [In-Progress Escalation Details](../screenshots/07-human-support-dashboard/07-in-progress-escalation-details.webp) |
-| Case management controls | [In-Progress Case Management Controls](../screenshots/07-human-support-dashboard/08-in-progress-case-management-controls.webp) |
+| Case management controls | [In-Progress Case Management Controls](../screenshots/07-human-support-dashboard/08-in-progress-case-management.webp) |
 | Open unassigned case | [Open Unassigned Escalation Details](../screenshots/07-human-support-dashboard/09-open-unassigned-escalation-details.png) |
 | Initial assignment | [Initial Agent Assignment Controls](../screenshots/07-human-support-dashboard/10-initial-agent-assignment-controls.png) |
 
